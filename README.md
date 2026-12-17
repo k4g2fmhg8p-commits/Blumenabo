@@ -11,7 +11,7 @@ Die Rechnung selbst wird weiterhin im Buchhaltungsprogramm geschrieben.
 - **„Wie letztes Mal“:** übernimmt den letzten Einkauf des Kunden mit einem Tipp
 - **Monatsübersicht** je Kunde mit Summen nach Steuersatz und Haken „Rechnung geschrieben“
 - **Export** pro Kunde und als Gesamtliste, jeweils als **PDF** und **Excel (.xlsx)**
-- **Logo:** nachgezeichnetes Floralia-Logo; das Original kann in den Einstellungen hochgeladen werden
+- **Logo:** Floralia-Logo in App, PDFs und App-Symbol; in den Einstellungen austauschbar
 
 ## Wo liegen die Daten?
 **Nur auf dem Gerät**, in der Datenbank des Browsers (IndexedDB).
