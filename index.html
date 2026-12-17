@@ -1,0 +1,945 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="Blumenabo">
+<meta name="theme-color" content="#2D5E45">
+<title>Blumenabo</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" type="image/png" href="icons/icon-192.png">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<style>
+:root{--grn:#2D5E45;--grn2:#224A36;--grnbg:#E5EEE8;--rose:#A84E68;--rosebg:#F6E8ED;--sage:#5E9C86;--cream:#F5EDE1;--ink:#1F2A24;--mut:#5F6A63;--bg:#F8F4EE;--card:#fff;--line:#EAE2D6;--line2:#D9CFC0;--head:'Avenir Next Condensed','Arial Narrow','Roboto Condensed',sans-serif;--amber:#8A4B00;--amberbg:#FFF4E5;--amberln:#F2C38B;--red:#B3261E;--redbg:#FDECEC;color-scheme:light}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{font:16px/1.45 -apple-system,BlinkMacSystemFont,"SF Pro Text","Segoe UI",system-ui,sans-serif;color:var(--ink);background:var(--bg);-webkit-text-size-adjust:100%;overflow-x:clip}
+button,input,select,textarea{font:inherit;color:inherit}
+input,select,textarea{font-size:16px;border:1px solid var(--line2);border-radius:10px;padding:10px 12px;background:#fff;width:100%;min-height:44px}
+textarea{min-height:64px;resize:vertical}
+input:focus,select:focus,textarea:focus,button:focus-visible,a:focus-visible{outline:3px solid #A9CDBF;outline-offset:1px}
+input[type=checkbox]{width:22px;height:22px;min-height:0;accent-color:var(--grn);flex:none}
+h1{font:700 30px/1.1 var(--head);letter-spacing:.01em;color:var(--grn);margin:0}
+h2{font:700 21px/1.15 var(--head);color:var(--grn);margin:0}
+h3{font-size:16px;margin:0}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+
+#app{display:flex;min-height:100vh}
+#side{width:220px;flex:none;background:var(--cream);border-right:1px solid var(--line);padding:calc(14px + env(safe-area-inset-top)) 10px 16px;position:sticky;top:0;height:100vh;display:flex;flex-direction:column;gap:2px}
+#side .brand{display:block;padding:2px 6px 16px;text-decoration:none}
+#side .brand svg,#side .brand img{display:block;width:100%;height:auto;max-height:110px;object-fit:contain}
+#side .brand small{display:block;text-align:center;color:var(--mut);font-size:12px;margin-top:4px;letter-spacing:.06em;text-transform:uppercase}
+#side a{display:flex;align-items:center;gap:10px;padding:10px 12px;border-radius:10px;color:var(--grn);text-decoration:none;font-weight:600;min-height:44px;position:relative;text-transform:uppercase;letter-spacing:.05em;font-size:14px}
+#side a svg{flex:none}
+#side a.on{background:#fff;color:var(--rose);font-weight:700;box-shadow:inset 3px 0 0 var(--rose)}
+#side a .cnt{margin-left:auto;background:var(--rose);color:#fff;border-radius:10px;font-size:12px;padding:0 7px;font-weight:700}
+#side .sp{flex:1}
+main{flex:1;padding:calc(20px + env(safe-area-inset-top)) 28px 90px;max-width:980px}
+@media(max-width:820px){
+ #app{display:block}
+ #side{position:fixed;inset:auto 0 0 0;width:auto;height:auto;flex-direction:row;border-right:0;border-top:1px solid var(--line);padding:4px 4px calc(4px + env(safe-area-inset-bottom));z-index:30}
+ #side .brand,#side .sp{display:none}
+ #side a{flex-direction:column;gap:1px;font-size:10px;padding:6px 2px;flex:1 1 0;justify-content:center;letter-spacing:.02em}
+ #side a.on{box-shadow:inset 0 3px 0 var(--rose)}
+ .mhead{display:flex!important}
+ #side .lg{display:none}
+ #side .kz{display:inline}
+ #side a .cnt{position:absolute;top:2px;left:50%;margin:0 0 0 8px;font-size:10px}
+ main{padding:calc(14px + env(safe-area-inset-top)) 14px 110px}
+}
+
+.kz{display:none}
+.mhead{display:none;align-items:center;justify-content:center;margin:-4px 0 12px}
+.mhead svg,.mhead img{height:46px;width:auto}
+.top{display:flex;flex-wrap:wrap;gap:10px 16px;align-items:center;justify-content:space-between;margin-bottom:16px}
+.card{background:var(--card);border-radius:14px;padding:16px;box-shadow:0 1px 2px rgba(0,0,0,.05)}
+.stack>*+*{margin-top:12px}
+.row{display:flex;gap:8px;align-items:center}
+.jb{justify-content:space-between}
+.wrap{flex-wrap:wrap}
+.mut{color:var(--mut)}
+.small{font-size:14px}
+.r{text-align:right}
+.num{font-variant-numeric:tabular-nums;white-space:nowrap}
+.lbl{display:block;font-size:14px;font-weight:600;margin:0 0 6px}
+.sec{font:700 15px/1.2 var(--head);text-transform:uppercase;letter-spacing:.08em;color:var(--rose);margin:22px 0 8px}
+
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;border:1px solid var(--line2);background:#fff;border-radius:10px;padding:9px 14px;min-height:44px;cursor:pointer;font-weight:600;text-decoration:none;color:var(--ink);-webkit-tap-highlight-color:transparent}
+.btn:active{transform:scale(.98)}
+.btn.pri{background:var(--grn);border-color:var(--grn);color:#fff}
+.btn.rose{background:var(--rose);border-color:var(--rose);color:#fff}
+.btn.warn{color:var(--red);border-color:#F0B9B5}
+.btn.sm{min-height:36px;padding:6px 10px;font-size:14px}
+.btn.big{min-height:54px;font-size:17px;width:100%}
+.btn:disabled{opacity:.45;pointer-events:none}
+.ghost{background:none;border:0;color:var(--grn);font-weight:600;cursor:pointer;padding:6px;min-height:36px}
+
+.kgrid{display:grid;gap:8px;grid-template-columns:repeat(auto-fill,minmax(150px,1fr))}
+.kbtn{border:1px solid var(--line2);background:#fff;border-radius:12px;padding:12px;min-height:64px;text-align:left;cursor:pointer;display:flex;flex-direction:column;justify-content:center;gap:2px;-webkit-tap-highlight-color:transparent}
+.kbtn b{font-size:16px;line-height:1.2}
+.kbtn span{font-size:12px;color:var(--mut)}
+.kbtn.neu{border-style:dashed;color:var(--rose);font-weight:700;align-items:center;text-align:center}
+.kbtn:active{background:var(--grnbg)}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{border:1px solid var(--line2);background:#fff;border-radius:999px;padding:8px 14px;min-height:44px;cursor:pointer;font-weight:600;display:inline-flex;align-items:center;gap:6px;-webkit-tap-highlight-color:transparent}
+.chip small{font-weight:500;color:var(--mut);font-size:12px}
+.chip.add{border-style:dashed;color:var(--grn)}
+.chip.last{background:var(--rosebg);border-color:#EFC3D1;color:var(--rose)}
+.chip:active{background:var(--grnbg)}
+
+.kunde-sel{display:flex;align-items:center;gap:12px;background:var(--grnbg);border-left:4px solid var(--grn);border-radius:12px;padding:12px 14px}
+.kunde-sel b{font-size:18px}
+.pos{border:1px solid var(--line);border-radius:12px;padding:12px;background:#FCFBF8}
+.pos+.pos{margin-top:10px}
+.pos .grid4{display:grid;grid-template-columns:auto auto minmax(110px,1fr);gap:10px;align-items:end;margin-top:10px}
+@media(max-width:480px){.pos .grid4{grid-template-columns:auto auto;}.pos .grid4 .preis{grid-column:1/-1}}
+.step{display:flex;align-items:center;border:1px solid var(--line2);border-radius:10px;background:#fff;overflow:hidden}
+.step button{border:0;background:none;width:44px;height:44px;font-size:22px;cursor:pointer;color:var(--grn)}
+.step span{min-width:30px;text-align:center;font-weight:700}
+.seg{display:inline-flex;border:1px solid var(--line2);border-radius:10px;overflow:hidden;background:#fff}
+.seg button{border:0;background:none;min-height:44px;padding:0 12px;cursor:pointer;font-weight:600}
+.seg button.on{background:var(--grn);color:#fff}
+.hint{font-size:12px;color:var(--mut);margin-top:4px}
+.hint.ok{color:var(--grn);font-weight:600}
+.x{border:0;background:none;color:var(--mut);font-size:22px;width:36px;height:36px;cursor:pointer;flex:none}
+.sum{display:flex;justify-content:space-between;align-items:baseline;font:700 24px/1.2 var(--head);color:var(--grn);padding:12px 2px 0}
+
+.list{background:#fff;border-radius:14px;box-shadow:0 1px 2px rgba(0,0,0,.05);overflow:hidden}
+.li{display:flex;gap:12px;align-items:center;padding:12px 14px;border-top:1px solid var(--line);cursor:pointer;-webkit-tap-highlight-color:transparent}
+.li:first-child{border-top:0}
+.li:active{background:#FAF9F6}
+.li .m{flex:1}
+.li .t{font-weight:600}
+.li .s{font-size:13px;color:var(--mut)}
+.thumb{width:44px;height:44px;border-radius:8px;object-fit:cover;flex:none;background:var(--line)}
+.foto{max-width:100%;max-height:260px;border-radius:10px;display:block}
+
+.mbar{display:flex;align-items:center;gap:8px}
+.mbar b{font-size:20px;min-width:150px;text-align:center}
+.kc .head{display:flex;justify-content:space-between;gap:12px;align-items:flex-start;flex-wrap:wrap}
+.kc .tot{font:700 24px/1.1 var(--head);color:var(--rose)}
+.kc details{margin-top:10px}
+.kc summary{cursor:pointer;color:var(--grn);font-weight:600;min-height:36px;display:flex;align-items:center}
+table{width:100%;border-collapse:collapse;font-size:14px}
+th,td{padding:7px 6px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}
+th{font-size:12px;color:var(--mut);font-weight:600}
+.tag{display:inline-block;font-size:12px;font-weight:700;padding:2px 8px;border-radius:999px;background:var(--grnbg);color:var(--grn)}
+.tag.offen{background:var(--amberbg);color:var(--amber)}
+.check{display:flex;gap:10px;align-items:center;cursor:pointer;min-height:44px}
+.kpis{display:grid;gap:12px;grid-template-columns:repeat(auto-fit,minmax(150px,1fr))}
+.kpi .v{font:700 26px/1.1 var(--head);color:var(--grn)}
+.kpi .l{font-size:13px;color:var(--mut)}
+
+.note{border-radius:12px;padding:12px 14px;font-size:15px}
+.note.warn{background:var(--amberbg);border:1px solid var(--amberln);color:#5A3300}
+.note.info{background:var(--grnbg);color:#1E4A36}
+.empty{text-align:center;color:var(--mut);padding:28px 16px}
+
+#modal{position:fixed;inset:0;background:rgba(20,25,22,.45);display:none;align-items:center;justify-content:center;z-index:50;padding:16px}
+#modal.on{display:flex}
+#modal .box{background:var(--bg);border-radius:16px;width:100%;max-width:540px;max-height:calc(100vh - 32px);display:flex;flex-direction:column;overflow:hidden}
+#modal .mh{padding:16px 18px 6px;font-size:19px;font-weight:700}
+#modal .mb{padding:10px 18px;overflow:auto}
+#modal .mf{padding:12px 18px calc(12px + env(safe-area-inset-bottom));display:flex;gap:8px;justify-content:flex-end;flex-wrap:wrap;border-top:1px solid var(--line);background:#fff}
+#toast{position:fixed;left:50%;bottom:calc(90px + env(safe-area-inset-bottom));transform:translateX(-50%);background:var(--grn);color:#fff;padding:10px 16px;border-radius:999px;font-weight:600;opacity:0;pointer-events:none;transition:opacity .2s;z-index:60;max-width:92vw;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#toast.on{opacity:1}
+.artrow{display:grid;grid-template-columns:1fr auto auto;gap:8px;align-items:center}
+.artrow+.artrow{margin-top:8px}
+</style>
+</head>
+<body>
+<div id="app">
+  <nav id="side"></nav>
+  <main id="main"></main>
+</div>
+<div id="modal"><div class="box"><div class="mh"></div><div class="mb"></div><div class="mf"></div></div></div>
+<div id="toast"></div>
+<input type="file" id="picker" hidden>
+<script src="lib/jszip.min.js"></script>
+<script src="lib/pdf-lib.min.js"></script>
+<script>
+'use strict';
+/* =====================================================================
+   Blumenabo – Einkäufe der Abo-Kunden erfassen, Monatsübersicht, Export
+   Daten: nur im Browser (IndexedDB) + Sicherungsdatei Blumenabo_Daten.zip
+   ===================================================================== */
+const SYNC_DATEI = 'Blumenabo_Daten.zip';
+const COLLS = ['kunden', 'artikel', 'einkaeufe', 'abrechnungen'];
+const MONATE = ['Januar','Februar','März','April','Mai','Juni','Juli','August','September','Oktober','November','Dezember'];
+const STANDARD_ARTIKEL = [
+  { name:'Blumenstrauß', ust:7 }, { name:'Gesteck', ust:7 }, { name:'Topfpflanze', ust:7 }, { name:'Dekoartikel', ust:19 }
+];
+
+/* ---------- Helfer ---------- */
+const $ = s => document.querySelector(s);
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;', "'":'&#39;' }[c]));
+const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 8);
+const nowIso = () => new Date().toISOString();
+const p2 = n => String(n).padStart(2, '0');
+const isoDate = d => d.getFullYear() + '-' + p2(d.getMonth() + 1) + '-' + p2(d.getDate());
+const heute = () => isoDate(new Date());
+const dieserMonat = () => heute().slice(0, 7);
+const fmtD = iso => iso ? iso.slice(8, 10) + '.' + iso.slice(5, 7) + '.' + iso.slice(0, 4) : '';
+const monatName = m => MONATE[+m.slice(5, 7) - 1] + ' ' + m.slice(0, 4);
+const monatPlus = (m, n) => { const d = new Date(+m.slice(0, 4), +m.slice(5, 7) - 1 + n, 1); return d.getFullYear() + '-' + p2(d.getMonth() + 1); };
+const eur = c => ((c || 0) / 100).toLocaleString('de-DE', { style:'currency', currency:'EUR' });
+const eurIn = c => c == null ? '' : ((c / 100).toFixed(2)).replace('.', ',');
+function parseEur(s){
+  s = String(s ?? '').replace(/€/g, '').replace(/\s/g, ''); if(!s) return null;
+  if(s.includes(',')) s = s.replace(/\./g, '').replace(',', '.');
+  const n = Number(s); return isFinite(n) && n >= 0 ? Math.round(n * 100) : null;
+}
+const norm = s => String(s || '').trim().toLowerCase();
+const zeit = iso => { if(!iso) return '–'; const d = new Date(iso); return fmtD(isoDate(d)) + ', ' + p2(d.getHours()) + ':' + p2(d.getMinutes()) + ' Uhr'; };
+const byName = (a, b) => a.name.localeCompare(b.name, 'de');
+let toastT;
+function toast(t){ const el = $('#toast'); el.textContent = t; el.classList.add('on'); clearTimeout(toastT); toastT = setTimeout(() => el.classList.remove('on'), 2200); }
+
+/* ---------- Logo (Floralia – Blumen bewegen) ---------- */
+function spirale(cx, cy){
+  let d = '';
+  for(let t = 0; t <= 5.6 * Math.PI; t += 0.12){ const r = 2 + 1.38 * t; d += (d ? 'L' : 'M') + (cx + r * Math.cos(t)).toFixed(1) + ' ' + (cy + r * Math.sin(t)).toFixed(1); }
+  return d;
+}
+function logoSvg(oval = true){
+  const cx = 121, cy = 50;
+  return `<svg viewBox="0 0 300 124" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Floralia – Blumen bewegen">
+    ${oval ? '<ellipse cx="152" cy="62" rx="128" ry="60" fill="#FFFDF8"/>' : ''}
+    <g fill="none" stroke="#5E9C86" stroke-width="4" stroke-linecap="round" stroke-linejoin="round">
+      <path d="${spirale(cx, cy)}"/>
+      <path d="M${cx + 20} ${cy + 18} C ${cx + 14} ${cy + 40}, ${cx - 26} ${cy + 30}, ${cx - 20} ${cy + 46} C ${cx - 14} ${cy + 60}, ${cx + 10} ${cy + 46}, ${cx - 2} ${cy + 40} C ${cx - 14} ${cy + 36}, ${cx - 10} ${cy + 58}, ${cx - 6} ${cy + 70}"/>
+    </g>
+    <g font-family="'Avenir Next Condensed','Arial Narrow','Roboto Condensed',sans-serif" font-weight="700" fill="#A84E68" font-size="62">
+      <text x="38" y="73" textLength="56" lengthAdjust="spacingAndGlyphs">FL</text><text x="149" y="73" textLength="122" lengthAdjust="spacingAndGlyphs">RALIA</text></g>
+    <text x="150" y="101" textLength="122" lengthAdjust="spacingAndGlyphs" font-family="'Avenir Next Condensed','Arial Narrow',sans-serif" font-weight="500" font-size="17" letter-spacing="2.2" fill="#5E9C86">BLUMEN BEWEGEN</text>
+  </svg>`;
+}
+let LOGO_URL = '';
+const logoHtml = oval => LOGO_URL ? `<img src="${LOGO_URL}" alt="Logo">` : logoSvg(oval);
+
+/* ---------- Speicher (IndexedDB) ---------- */
+const store = {
+  db: null,
+  open(){ return new Promise((res, rej) => {
+    const r = indexedDB.open('blumenabo', 1);
+    r.onupgradeneeded = () => { const db = r.result; for(const c of [...COLLS, 'settings', 'files']) if(!db.objectStoreNames.contains(c)) db.createObjectStore(c, { keyPath:'id' }); };
+    r.onsuccess = () => { store.db = r.result; res(); }; r.onerror = () => rej(r.error);
+  }); },
+  req(c, mode, fn){ return new Promise((res, rej) => { const t = store.db.transaction(c, mode); const r = fn(t.objectStore(c)); t.oncomplete = () => res(r ? r.result : undefined); t.onerror = () => rej(t.error); t.onabort = () => rej(t.error); }); },
+  all: c => store.req(c, 'readonly', s => s.getAll()),
+  get: (c, id) => store.req(c, 'readonly', s => s.get(id)),
+  put: (c, o) => store.req(c, 'readwrite', s => s.put(o)),
+  del: (c, id) => store.req(c, 'readwrite', s => s.delete(id)),
+  clear: () => Promise.all([...COLLS, 'settings', 'files'].map(c => store.req(c, 'readwrite', s => s.clear())))
+};
+
+let D = { kunden:[], artikel:[], einkaeufe:[], abrechnungen:[] };
+let SET = null;   // Einstellungen (werden mitgesichert)
+let SYNC = null;  // Stand der Sicherung (nur dieses Gerät)
+
+async function loadAll(){
+  for(const c of COLLS) D[c] = await store.all(c);
+  SET = await store.get('settings', 'main') || { id:'main', ladenname:'Floralia – Christina Gehr, Floristmeisterin', ladenzeile:'Würzburger Straße 31 · 97265 Hettstadt', syncFrage:true };
+  LOGO_URL = SET.logoId ? await fotoUrl(SET.logoId) : '';
+  SYNC = await store.get('settings', 'sync') || { id:'sync', stand:'', aenderungen:0, gesichert:'', geladen:'', datei:'' };
+}
+async function touch(){ SYNC.stand = nowIso(); SYNC.aenderungen = (SYNC.aenderungen || 0) + 1; await store.put('settings', SYNC); }
+async function save(c, o){
+  o.updatedAt = nowIso(); if(!o.createdAt) o.createdAt = o.updatedAt;
+  const i = D[c].findIndex(x => x.id === o.id); if(i >= 0) D[c][i] = o; else D[c].push(o);
+  await store.put(c, o); await touch();
+}
+async function remove(c, id){ D[c] = D[c].filter(x => x.id !== id); await store.del(c, id); await touch(); }
+async function saveSettings(){ SET.updatedAt = nowIso(); await store.put('settings', SET); await touch(); }
+const ungesichert = () => SYNC ? (SYNC.aenderungen || 0) : 0;
+
+/* Fotos */
+const urlCache = new Map();
+async function fotoUrl(id){
+  if(!id) return ''; if(urlCache.has(id)) return urlCache.get(id);
+  const f = await store.get('files', id); if(!f) return '';
+  const u = URL.createObjectURL(new Blob([f.data], { type:f.type })); urlCache.set(id, u); return u;
+}
+async function verkleinern(file){
+  const max = 1600; let bmp;
+  try { bmp = await createImageBitmap(file); }
+  catch(_){ bmp = await new Promise((res, rej) => { const i = new Image(); i.onload = () => res(i); i.onerror = rej; i.src = URL.createObjectURL(file); }); }
+  const w0 = bmp.width, h0 = bmp.height, f = Math.min(1, max / Math.max(w0, h0));
+  const c = document.createElement('canvas'); c.width = Math.round(w0 * f); c.height = Math.round(h0 * f);
+  c.getContext('2d').drawImage(bmp, 0, 0, c.width, c.height);
+  return await new Promise(res => c.toBlob(res, 'image/jpeg', 0.82));
+}
+
+/* ---------- Berechnungen ---------- */
+const kunde = id => D.kunden.find(k => k.id === id);
+const posBetrag = p => Math.round((p.preis || 0) * (p.menge || 0));
+const einkaufSumme = e => e.pos.reduce((s, p) => s + posBetrag(p), 0);
+const einkaeufeVon = (kid, monat) => D.einkaeufe.filter(e => e.kundeId === kid && (!monat || e.datum.startsWith(monat))).sort((a, b) => a.datum.localeCompare(b.datum) || (a.createdAt || '').localeCompare(b.createdAt || ''));
+function steuer(einkaeufe){
+  const g = { 7:{ brutto:0 }, 19:{ brutto:0 } };
+  for(const e of einkaeufe) for(const p of e.pos){ (g[p.ust] = g[p.ust] || { brutto:0 }).brutto += posBetrag(p); }
+  let gesamt = 0;
+  for(const [satz, o] of Object.entries(g)){ o.netto = Math.round(o.brutto / (1 + satz / 100)); o.ust = o.brutto - o.netto; gesamt += o.brutto; }
+  return { g, gesamt };
+}
+function letzterEinkauf(kid){ let l = null; for(const e of D.einkaeufe) if(e.kundeId === kid && e.id !== E.editId && (!l || e.datum > l.datum || (e.datum === l.datum && (e.createdAt || '') > (l.createdAt || '')))) l = e; return l; }
+/* Betragsvorschlag: hatte dieser Kunde für diesen Artikel bisher immer denselben Stückpreis? */
+function vorschlag(kid, artikel){
+  const preise = [];
+  for(const e of D.einkaeufe) if(e.kundeId === kid && e.id !== E.editId) for(const p of e.pos) if(norm(p.artikel) === norm(artikel) && p.preis != null) preise.push({ preis:p.preis, datum:e.datum, ust:p.ust });
+  if(!preise.length) return null;
+  preise.sort((a, b) => a.datum.localeCompare(b.datum));
+  const letzter = preise[preise.length - 1];
+  return { gleich: preise.every(x => x.preis === preise[0].preis), preis: letzter.preis, n: preise.length, ust: letzter.ust };
+}
+function standardUst(name){ const a = D.artikel.find(x => norm(x.name) === norm(name)); return a ? a.ust : 7; }
+
+/* ---------- Navigation ---------- */
+const ICON = {
+  erfassen:'<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 8v8M8 12h8"/></svg>',
+  monat:'<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg>',
+  kunden:'<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.8-3.6 3.4-5.5 6.5-5.5s5.7 1.9 6.5 5.5"/><path d="M16 5a3 3 0 0 1 0 6M18 14.5c1.9.7 3 2.6 3.5 5.5"/></svg>',
+  sichern:'<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 18a4.5 4.5 0 0 1-.6-9 6 6 0 0 1 11.4 1.5A3.8 3.8 0 0 1 17.5 18"/><path d="M12 12v8M9 15l3-3 3 3"/></svg>',
+  einst:'<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg>'
+};
+function route(){ const h = location.hash.slice(1) || 'erfassen'; const [v, arg] = h.split('/'); return { v, arg: arg ? decodeURIComponent(arg) : '' }; }
+function renderNav(){
+  const { v } = route(); const n = ungesichert();
+  const a = (id, txt, href) => `<a href="#${href || id}" class="${v === id || (id === 'kunden' && v === 'kunde') ? 'on' : ''}">${ICON[id]}<span>${txt}</span></a>`;
+  $('#side').innerHTML = `<div class="brand">${logoHtml(true)}<small>Blumenabo</small></div>
+    ${a('erfassen', 'Erfassen')}${a('monat', 'Monat')}${a('kunden', 'Kunden')}
+    <div class="sp"></div>
+    <a href="#" data-a="syncSave">${ICON.sichern}<span>Sichern</span>${n ? `<span class="cnt">${n}</span>` : ''}</a>
+    ${a('einst', '<span class="lg">Einstellungen</span><span class="kz">Mehr</span>')}`;
+}
+function render(){
+  renderNav();
+  const { v, arg } = route();
+  const views = { erfassen:vErfassen, monat:vMonat, kunden:vKunden, kunde:vKunde, einst:vEinst };
+  $('#main').innerHTML = mhead() + banner() + (views[v] || vErfassen)(arg);
+  afterRender();
+  window.scrollTo(0, 0);
+}
+function rerender(){ const y = window.scrollY; renderNav(); const { v, arg } = route(); const views = { erfassen:vErfassen, monat:vMonat, kunden:vKunden, kunde:vKunde, einst:vEinst }; $('#main').innerHTML = mhead() + banner() + (views[v] || vErfassen)(arg); afterRender(); window.scrollTo(0, y); }
+const mhead = () => `<div class="mhead">${logoHtml(false)}</div>`;
+async function afterRender(){
+  for(const img of document.querySelectorAll('img[data-foto]')){ const u = await fotoUrl(img.dataset.foto); if(u) img.src = u; }
+}
+function banner(){
+  const n = ungesichert(); if(!n) return '';
+  return `<div class="note warn row jb wrap" style="margin-bottom:14px"><span><b>${n === 1 ? '1 Änderung' : n + ' Änderungen'} noch nicht gesichert.</b> Vor dem Schließen bitte sichern.</span><button class="btn sm pri" data-a="syncSave">Jetzt sichern</button></div>`;
+}
+window.addEventListener('hashchange', () => { if(route().v !== 'erfassen' && E.editId) resetE(); render(); });
+
+/* =====================================================================
+   ERFASSEN
+   ===================================================================== */
+let E;
+function resetE(kid){ E = { editId:null, kundeId:kid || null, datum:heute(), pos:[], notiz:'', fotoId:null, fotoNeu:null, fotoWeg:false, suche:'' }; }
+resetE();
+
+function kundenSortiert(){
+  const last = {}; for(const e of D.einkaeufe) if(!last[e.kundeId] || e.datum > last[e.kundeId]) last[e.kundeId] = e.datum;
+  return D.kunden.filter(k => k.aktiv !== false).sort((a, b) => (last[b.id] || '').localeCompare(last[a.id] || '') || byName(a, b)).map(k => ({ ...k, _last:last[k.id] }));
+}
+function kundenGrid(){
+  const q = norm(E.suche);
+  const ks = kundenSortiert().filter(k => !q || norm(k.name).includes(q));
+  return ks.map(k => `<button class="kbtn" data-a="waehleKunde" data-id="${k.id}"><b>${esc(k.name)}</b><span>${k._last ? 'zuletzt ' + fmtD(k._last) : 'noch kein Einkauf'}</span></button>`).join('')
+    + `<button class="kbtn neu" data-a="neuerKunde">+ Neuer Kunde</button>`;
+}
+function vErfassen(){
+  const titel = E.editId ? 'Einkauf bearbeiten' : 'Einkauf erfassen';
+  if(!E.kundeId){
+    const viele = D.kunden.filter(k => k.aktiv !== false).length > 8;
+    return `<div class="top"><h1>${titel}</h1></div>
+      <div class="sec" style="margin-top:0">Welcher Kunde?</div>
+      ${viele ? `<input type="search" placeholder="Kunde suchen …" data-i="suche" value="${esc(E.suche)}" style="margin-bottom:10px">` : ''}
+      <div class="kgrid" id="kgrid">${kundenGrid()}</div>
+      ${letzteListe()}`;
+  }
+  const k = kunde(E.kundeId);
+  const last = letzterEinkauf(E.kundeId);
+  const artikel = [...D.artikel].sort((a, b) => (a.sort ?? 0) - (b.sort ?? 0) || byName(a, b));
+  const foto = E.fotoNeu ? `<img class="foto" id="fotoPrev" alt="Foto">` : (E.fotoId && !E.fotoWeg ? `<img class="foto" data-foto="${E.fotoId}" alt="Foto">` : '');
+  return `<div class="top"><h1>${titel}</h1>${E.editId ? '<button class="btn" data-a="abbrechen">Abbrechen</button>' : ''}</div>
+    <div class="kunde-sel"><div style="flex:1"><div class="small mut">Kunde</div><b>${esc(k ? k.name : '?')}</b></div><button class="btn sm" data-a="kundeWechseln">Ändern</button></div>
+    <div class="sec">Datum</div>
+    <input type="date" value="${E.datum}" data-i="datum" style="max-width:220px">
+    <div class="sec">Was wurde gekauft?</div>
+    <div class="chips">
+      ${last && !E.editId && !E.pos.length ? `<button class="chip last" data-a="wieLetztes">↻ Wie letztes Mal <small>${esc(last.pos.map(p => (p.menge > 1 ? p.menge + '× ' : '') + p.artikel).join(', '))}</small></button>` : ''}
+      ${artikel.map(a => `<button class="chip" data-a="addPos" data-name="${esc(a.name)}">${esc(a.name)} <small>${a.ust} %</small></button>`).join('')}
+      <button class="chip add" data-a="addPos" data-name="">+ Anderer Artikel</button>
+    </div>
+    <div style="margin-top:12px">${E.pos.map((p, i) => posHtml(p, i)).join('')}</div>
+    ${E.pos.length ? `<div class="sum"><span>Summe</span><span class="num" id="summe">${eur(E.pos.reduce((s, p) => s + posBetrag(p), 0))}</span></div>` : ''}
+    <div class="sec">Notiz <span style="text-transform:none;font-weight:400">(optional)</span></div>
+    <textarea data-i="notiz" placeholder="z. B. Strauß für Geburtstag, in Rosa">${esc(E.notiz)}</textarea>
+    <div class="sec">Foto <span style="text-transform:none;font-weight:400">(optional)</span></div>
+    ${foto ? `<div class="stack">${foto}<div class="row"><button class="btn sm" data-a="fotoWaehlen">Anderes Foto</button><button class="btn sm warn" data-a="fotoEntfernen">Foto entfernen</button></div></div>` : `<button class="btn" data-a="fotoWaehlen">📷 Foto hinzufügen</button>`}
+    <div style="margin-top:22px" class="stack">
+      <button class="btn pri big" data-a="speichern" id="speichernBtn" ${speicherbar() ? '' : 'disabled'}>${E.editId ? 'Änderungen speichern' : 'Einkauf speichern'}</button>
+      ${E.editId ? '<button class="btn warn" data-a="einkaufLoeschen" style="width:100%">Einkauf löschen</button>' : ''}
+    </div>
+    ${E.editId ? '' : letzteListe(E.kundeId)}`;
+}
+function posHtml(p, i){
+  const v = vorschlag(E.kundeId, p.artikel);
+  let hint = '';
+  if(p.auto && v) hint = `<div class="hint ok">✓ Vorschlag – bisher immer ${eur(v.preis)}${v.n > 1 ? ' (' + v.n + '×)' : ''}</div>`;
+  else if(v && !v.gleich) hint = `<div class="hint">Beträge wechseln – zuletzt ${eur(v.preis)}</div>`;
+  const mehr = p.menge > 1;
+  return `<div class="pos">
+    <div class="row"><input value="${esc(p.artikel)}" placeholder="Artikel, z. B. Blumenstrauß" data-i="posName" data-idx="${i}" style="font-weight:600"><button class="x" data-a="delPos" data-idx="${i}" aria-label="Position entfernen">×</button></div>
+    <div class="grid4">
+      <div><span class="lbl">Menge</span><div class="step"><button data-a="menge" data-idx="${i}" data-d="-1" aria-label="weniger">−</button><span>${p.menge}</span><button data-a="menge" data-idx="${i}" data-d="1" aria-label="mehr">+</button></div></div>
+      <div><span class="lbl">USt</span><div class="seg"><button class="${p.ust === 7 ? 'on' : ''}" data-a="ust" data-idx="${i}" data-v="7">7 %</button><button class="${p.ust === 19 ? 'on' : ''}" data-a="ust" data-idx="${i}" data-v="19">19 %</button></div></div>
+      <div class="preis"><span class="lbl">${mehr ? 'Preis je Stück' : 'Betrag'}</span><input inputmode="decimal" placeholder="0,00 €" value="${eurIn(p.preis)}" data-i="posPreis" data-idx="${i}">
+        ${mehr ? `<div class="hint" id="pz${i}">= ${eur(posBetrag(p))}</div>` : ''}${hint}</div>
+    </div></div>`;
+}
+const speicherbar = () => E.kundeId && E.datum && E.pos.length && E.pos.every(p => p.artikel.trim() && p.preis != null && p.menge > 0);
+function updSumme(){
+  const s = $('#summe'); if(s) s.textContent = eur(E.pos.reduce((t, p) => t + posBetrag(p), 0));
+  E.pos.forEach((p, i) => { const z = $('#pz' + i); if(z) z.textContent = '= ' + eur(posBetrag(p)); });
+  const b = $('#speichernBtn'); if(b) b.disabled = !speicherbar();
+}
+function letzteListe(kid){
+  const es = D.einkaeufe.filter(e => !kid || e.kundeId === kid).sort((a, b) => b.datum.localeCompare(a.datum) || (b.createdAt || '').localeCompare(a.createdAt || '')).slice(0, 8);
+  if(!es.length) return '';
+  return `<div class="sec">${kid ? 'Letzte Einkäufe dieses Kunden' : 'Zuletzt erfasst'}</div><div class="list">${es.map(einkaufLi).join('')}</div>`;
+}
+function einkaufLi(e){
+  const k = kunde(e.kundeId);
+  return `<div class="li" data-a="bearbeiten" data-id="${e.id}">${e.fotoId ? `<img class="thumb" data-foto="${e.fotoId}" alt="">` : ''}
+    <div class="m"><div class="t">${esc(k ? k.name : '?')}</div><div class="s">${fmtD(e.datum)} · ${esc(e.pos.map(p => (p.menge > 1 ? p.menge + '× ' : '') + p.artikel).join(', '))}${e.notiz ? ' · ' + esc(e.notiz) : ''}</div></div>
+    <div class="num"><b>${eur(einkaufSumme(e))}</b></div></div>`;
+}
+
+const A = {}; const I = {};
+A.waehleKunde = el => { E.kundeId = el.dataset.id; E.suche = ''; rerender(); };
+A.kundeWechseln = () => { E.kundeId = null; rerender(); };
+A.abbrechen = () => { resetE(); rerender(); };
+A.addPos = el => {
+  const name = el.dataset.name;
+  const v = name ? vorschlag(E.kundeId, name) : null;
+  E.pos.push({ artikel:name, menge:1, ust: v ? v.ust : standardUst(name), preis: v && v.gleich ? v.preis : null, auto: !!(v && v.gleich) });
+  rerender();
+  if(!name){ const ins = document.querySelectorAll('[data-i="posName"]'); ins[ins.length - 1]?.focus(); }
+  else if(!(v && v.gleich)){ const ins = document.querySelectorAll('[data-i="posPreis"]'); ins[ins.length - 1]?.focus(); }
+};
+A.wieLetztes = () => {
+  const l = letzterEinkauf(E.kundeId); if(!l) return;
+  E.pos = l.pos.map(p => { const v = vorschlag(E.kundeId, p.artikel); return { artikel:p.artikel, menge:p.menge, ust:p.ust, preis: v && v.gleich ? v.preis : null, auto: !!(v && v.gleich) }; });
+  rerender();
+  const leer = [...document.querySelectorAll('[data-i="posPreis"]')].find(x => !x.value); leer?.focus();
+};
+A.delPos = el => { E.pos.splice(+el.dataset.idx, 1); rerender(); };
+A.menge = el => { const p = E.pos[+el.dataset.idx]; p.menge = Math.max(1, p.menge + +el.dataset.d); rerender(); };
+A.ust = el => { E.pos[+el.dataset.idx].ust = +el.dataset.v; rerender(); };
+I.posName = el => {
+  const p = E.pos[+el.dataset.idx]; p.artikel = el.value;
+  if(p.preis == null || p.auto){ const v = vorschlag(E.kundeId, p.artikel); if(v && v.gleich){ p.preis = v.preis; p.auto = true; } else if(p.auto){ p.preis = null; p.auto = false; } }
+  updSumme();
+};
+I.posPreis = el => { const p = E.pos[+el.dataset.idx]; p.preis = parseEur(el.value); p.auto = false; updSumme(); };
+I.datum = el => { E.datum = el.value; updSumme(); };
+I.notiz = el => { E.notiz = el.value; };
+I.suche = el => { E.suche = el.value; $('#kgrid').innerHTML = kundenGrid(); };
+A.fotoWaehlen = async () => {
+  const [f] = await pickFiles('image/*'); if(!f) return;
+  try { E.fotoNeu = await verkleinern(f); E.fotoWeg = false; } catch(e){ return alert('Das Foto konnte nicht gelesen werden.'); }
+  rerender(); const img = $('#fotoPrev'); if(img) img.src = URL.createObjectURL(E.fotoNeu);
+};
+A.fotoEntfernen = () => { E.fotoNeu = null; E.fotoWeg = true; rerender(); };
+A.speichern = async () => {
+  if(!speicherbar()) return;
+  const alt = E.editId ? D.einkaeufe.find(e => e.id === E.editId) : null;
+  const o = alt ? { ...alt } : { id:uid() };
+  o.kundeId = E.kundeId; o.datum = E.datum; o.notiz = E.notiz.trim();
+  o.pos = E.pos.map(p => ({ artikel:p.artikel.trim(), menge:p.menge, preis:p.preis, ust:p.ust }));
+  if(E.fotoNeu){
+    const id = 'f_' + uid();
+    await store.put('files', { id, type:'image/jpeg', name:'foto.jpg', size:E.fotoNeu.size, createdAt:nowIso(), data: await E.fotoNeu.arrayBuffer() });
+    if(o.fotoId) await store.del('files', o.fotoId);
+    o.fotoId = id;
+  } else if(E.fotoWeg && o.fotoId){ await store.del('files', o.fotoId); o.fotoId = null; }
+  await save('einkaeufe', o);
+  const kid = E.kundeId, war = !!E.editId;
+  resetE(); toast(war ? 'Geändert' : 'Gespeichert – ' + eur(einkaufSumme(o)));
+  if(war && route().v !== 'erfassen') return render();
+  if(war){ render(); } else { E.kundeId = null; rerender(); }
+  void kid;
+};
+A.bearbeiten = el => {
+  const e = D.einkaeufe.find(x => x.id === el.dataset.id); if(!e) return;
+  E = { editId:e.id, kundeId:e.kundeId, datum:e.datum, pos:e.pos.map(p => ({ ...p, auto:false })), notiz:e.notiz || '', fotoId:e.fotoId || null, fotoNeu:null, fotoWeg:false, suche:'' };
+  if(route().v === 'erfassen') render(); else location.hash = 'erfassen';
+};
+A.einkaufLoeschen = async () => {
+  const e = D.einkaeufe.find(x => x.id === E.editId); if(!e) return;
+  if(!confirm('Diesen Einkauf (' + fmtD(e.datum) + ', ' + eur(einkaufSumme(e)) + ') wirklich löschen?')) return;
+  if(e.fotoId) await store.del('files', e.fotoId);
+  await remove('einkaeufe', e.id); resetE(); toast('Gelöscht'); render();
+};
+
+/* =====================================================================
+   KUNDEN
+   ===================================================================== */
+let kSuche = '';
+function vKunden(){
+  const q = norm(kSuche); const m = dieserMonat();
+  const ks = [...D.kunden].sort(byName).filter(k => !q || norm(k.name).includes(q));
+  const aktiv = ks.filter(k => k.aktiv !== false), arch = ks.filter(k => k.aktiv === false);
+  const li = k => { const s = steuer(einkaeufeVon(k.id, m)).gesamt; return `<div class="li" data-a="oeffneKunde" data-id="${k.id}"><div class="m"><div class="t">${esc(k.name)}</div><div class="s">${k.notiz ? esc(k.notiz) : '&nbsp;'}</div></div><div class="r"><div class="num"><b>${s ? eur(s) : '–'}</b></div><div class="s small mut">${MONATE[+m.slice(5) - 1]}</div></div></div>`; };
+  return `<div class="top"><h1>Kunden</h1><button class="btn pri" data-a="neuerKunde">+ Neuer Kunde</button></div>
+    ${D.kunden.length > 8 ? `<input type="search" placeholder="Suchen …" data-i="kSuche" value="${esc(kSuche)}" style="margin-bottom:12px">` : ''}
+    <div id="klist">${aktiv.length ? `<div class="list">${aktiv.map(li).join('')}</div>` : `<div class="card empty">${q ? 'Kein Kunde gefunden.' : 'Noch keine Kunden. Lege den ersten Abo-Kunden an.'}</div>`}
+    ${arch.length ? `<div class="sec">Archiviert</div><div class="list">${arch.map(li).join('')}</div>` : ''}</div>`;
+}
+I.kSuche = el => { kSuche = el.value; const y = el.selectionStart; rerender(); const n = $('[data-i="kSuche"]'); if(n){ n.focus(); n.setSelectionRange(y, y); } };
+A.oeffneKunde = el => { location.hash = 'kunde/' + el.dataset.id; };
+function vKunde(id){
+  const k = kunde(id); if(!k) return `<div class="card empty">Kunde nicht gefunden.</div>`;
+  const es = einkaeufeVon(id);
+  const monate = [...new Set(es.map(e => e.datum.slice(0, 7)))].sort().reverse();
+  const artStat = {}; for(const e of es) for(const p of e.pos){ const v = vorschlag(id, p.artikel); artStat[p.artikel] = v; }
+  return `<div class="top"><div><a href="#kunden" class="ghost" style="padding-left:0;text-decoration:none">‹ Kunden</a><h1>${esc(k.name)}</h1>${k.notiz ? `<div class="mut">${esc(k.notiz)}</div>` : ''}</div>
+    <div class="row wrap"><button class="btn" data-a="kundeBearbeiten" data-id="${k.id}">Bearbeiten</button><button class="btn pri" data-a="erfassenFuer" data-id="${k.id}">+ Einkauf</button></div></div>
+    ${Object.keys(artStat).length ? `<div class="card"><h3 style="margin-bottom:8px">Übliche Beträge</h3>${Object.entries(artStat).map(([a, v]) => `<div class="row jb small" style="padding:4px 0"><span>${esc(a)}</span><span>${v && v.gleich ? `<span class="tag">immer ${eur(v.preis)}</span>` : `<span class="mut">wechselnd, zuletzt ${eur(v.preis)}</span>`}</span></div>`).join('')}<div class="hint">Gleiche Beträge werden beim Erfassen automatisch vorgeschlagen.</div></div>` : ''}
+    ${monate.length ? monate.map(m => { const em = einkaeufeVon(id, m); const s = steuer(em); return `<div class="sec">${monatName(m)} · ${eur(s.gesamt)}</div><div class="list">${em.map(einkaufLi).join('')}</div>`; }).join('') : `<div class="card empty" style="margin-top:12px">Noch keine Einkäufe.</div>`}`;
+}
+A.erfassenFuer = el => { resetE(el.dataset.id); location.hash = 'erfassen'; if(route().v === 'erfassen') render(); };
+A.neuerKunde = () => kundeDialog(null);
+A.kundeBearbeiten = el => kundeDialog(kunde(el.dataset.id));
+function kundeDialog(k){
+  const anz = k ? D.einkaeufe.filter(e => e.kundeId === k.id).length : 0;
+  openModal({ title: k ? 'Kunde bearbeiten' : 'Neuer Kunde',
+    body:`<div class="stack"><div><label class="lbl" for="kName">Name</label><input id="kName" value="${esc(k ? k.name : '')}" placeholder="z. B. Praxis Dr. Müller" autocomplete="off"></div>
+      <div><label class="lbl" for="kNotiz">Notiz <span class="mut" style="font-weight:400">(optional)</span></label><input id="kNotiz" value="${esc(k ? k.notiz || '' : '')}" placeholder="z. B. jeden Freitag 2 Sträuße"></div>
+      ${k ? `<label class="check"><input type="checkbox" id="kAktiv" ${k.aktiv !== false ? 'checked' : ''}> Aktiv (bei „Erfassen“ anzeigen)</label>` : ''}
+      ${k ? (anz ? `<div class="small mut">Der Kunde hat ${anz} Einkäufe und kann deshalb nicht gelöscht werden. Nimm stattdessen den Haken bei „Aktiv“ heraus.</div>` : `<button class="btn warn sm" data-a="kundeLoeschen" data-id="${k.id}">Kunde löschen</button>`) : ''}</div>`,
+    foot:`<button class="btn" data-a="closeModal">Abbrechen</button><button class="btn pri" data-a="kundeSpeichern" data-id="${k ? k.id : ''}">Speichern</button>` });
+  setTimeout(() => $('#kName')?.focus(), 50);
+}
+A.kundeSpeichern = async el => {
+  const name = $('#kName').value.trim(); if(!name) return alert('Bitte einen Namen eingeben.');
+  const id = el.dataset.id;
+  if(D.kunden.some(k => k.id !== id && norm(k.name) === norm(name)) && !confirm('Es gibt schon einen Kunden „' + name + '“. Trotzdem anlegen?')) return;
+  const k = id ? { ...kunde(id) } : { id:uid(), aktiv:true };
+  k.name = name; k.notiz = $('#kNotiz').value.trim(); if($('#kAktiv')) k.aktiv = $('#kAktiv').checked;
+  await save('kunden', k); closeModal();
+  if(!id && route().v === 'erfassen'){ E.kundeId = k.id; }
+  toast(id ? 'Gespeichert' : 'Kunde angelegt'); rerender();
+};
+A.kundeLoeschen = async el => { const k = kunde(el.dataset.id); if(!confirm('„' + k.name + '“ löschen?')) return; await remove('kunden', k.id); closeModal(); toast('Gelöscht'); location.hash = 'kunden'; render(); };
+
+/* =====================================================================
+   MONAT
+   ===================================================================== */
+let MON = dieserMonat();
+function vMonat(){
+  const es = D.einkaeufe.filter(e => e.datum.startsWith(MON));
+  const kids = [...new Set(es.map(e => e.kundeId))].map(kunde).filter(Boolean).sort(byName);
+  const ges = steuer(es);
+  const abr = kid => D.abrechnungen.find(a => a.id === kid + '_' + MON);
+  const offen = kids.filter(k => !abr(k.id)?.erledigt).length;
+  return `<div class="top"><div class="mbar"><button class="btn sm" data-a="monat" data-d="-1" aria-label="Vormonat">‹</button><b>${monatName(MON)}</b><button class="btn sm" data-a="monat" data-d="1" aria-label="Folgemonat">›</button></div>
+    ${es.length ? `<div class="row wrap"><button class="btn" data-a="exportGesamt" data-f="pdf">Gesamtliste PDF</button><button class="btn" data-a="exportGesamt" data-f="xlsx">Gesamtliste Excel</button></div>` : ''}</div>
+    ${es.length ? `<div class="kpis"><div class="card kpi"><div class="v num">${eur(ges.gesamt)}</div><div class="l">Gesamt brutto</div></div>
+      <div class="card kpi"><div class="v num">${eur(ges.g[7].brutto)}</div><div class="l">davon 7 % (USt ${eur(ges.g[7].ust)})</div></div>
+      <div class="card kpi"><div class="v num">${eur(ges.g[19].brutto)}</div><div class="l">davon 19 % (USt ${eur(ges.g[19].ust)})</div></div>
+      <div class="card kpi"><div class="v">${kids.length - offen} / ${kids.length}</div><div class="l">Rechnungen geschrieben</div></div></div>
+      <div class="stack" style="margin-top:14px">${kids.map(k => kundeMonatCard(k, abr(k.id))).join('')}</div>`
+    : `<div class="card empty">Im ${monatName(MON)} wurde noch nichts erfasst.</div>`}`;
+}
+function kundeMonatCard(k, a){
+  const es = einkaeufeVon(k.id, MON); const s = steuer(es);
+  return `<div class="card kc"><div class="head"><div><h2>${esc(k.name)}</h2><div class="small mut">${es.length} ${es.length === 1 ? 'Einkauf' : 'Einkäufe'} · 7 %: ${eur(s.g[7].brutto)} · 19 %: ${eur(s.g[19].brutto)}</div></div><div class="tot num">${eur(s.gesamt)}</div></div>
+    <div class="row wrap jb" style="margin-top:8px"><label class="check"><input type="checkbox" data-i="erledigt" data-id="${k.id}" ${a?.erledigt ? 'checked' : ''}> Rechnung geschrieben</label>
+      <div class="row"><button class="btn sm" data-a="exportKunde" data-id="${k.id}" data-f="pdf">PDF</button><button class="btn sm" data-a="exportKunde" data-id="${k.id}" data-f="xlsx">Excel</button></div></div>
+    <details><summary>Einzelne Einkäufe anzeigen</summary>
+      <table><thead><tr><th>Datum</th><th>Artikel</th><th class="r">USt</th><th class="r">Betrag</th></tr></thead><tbody>
+      ${es.map(e => e.pos.map((p, i) => `<tr data-a="bearbeiten" data-id="${e.id}" style="cursor:pointer"><td class="num">${i ? '' : fmtD(e.datum)}</td><td>${p.menge > 1 ? p.menge + '× ' : ''}${esc(p.artikel)}${i === e.pos.length - 1 && e.notiz ? `<div class="small mut">${esc(e.notiz)}</div>` : ''}${i === 0 && e.fotoId ? ' 📷' : ''}</td><td class="r">${p.ust} %</td><td class="r num">${eur(posBetrag(p))}</td></tr>`).join('')).join('')}
+      </tbody></table></details></div>`;
+}
+A.monat = el => { MON = monatPlus(MON, +el.dataset.d); rerender(); };
+I.erledigt = async el => { const id = el.dataset.id + '_' + MON; await save('abrechnungen', { ...(D.abrechnungen.find(a => a.id === id) || { id, kundeId:el.dataset.id, monat:MON }), erledigt:el.checked, am: el.checked ? nowIso() : null }); rerender(); };
+
+/* =====================================================================
+   EINSTELLUNGEN
+   ===================================================================== */
+function vEinst(){
+  const art = [...D.artikel].sort((a, b) => (a.sort ?? 0) - (b.sort ?? 0) || byName(a, b));
+  return `<div class="top"><h1>Einstellungen</h1></div>
+    <div class="card stack"><h2>Laden</h2>
+      <div><label class="lbl" for="sLaden">Name des Ladens (steht oben auf den Exporten)</label><input id="sLaden" value="${esc(SET.ladenname)}" data-i="setLaden" placeholder="z. B. Blumen Christina"></div>
+      <div><label class="lbl" for="sZeile">Zweite Zeile <span class="mut" style="font-weight:400">(optional, z. B. Adresse)</span></label><input id="sZeile" value="${esc(SET.ladenzeile)}" data-i="setZeile"></div>
+      <div><span class="lbl">Logo</span><div class="row wrap" style="gap:14px"><div style="width:180px;background:var(--grn);border-radius:12px;padding:10px">${logoHtml(true)}</div>
+        <div class="stack" style="flex:1;min-width:180px"><p class="small mut" style="margin:0">${SET.logoId ? 'Eigenes Logo ist hinterlegt. Es erscheint in der App und auf den PDFs.' : 'Nachgezeichnetes Floralia-Logo. Lade das Original (am besten PNG mit transparentem Hintergrund) hoch – es erscheint dann in der App und auf den PDFs.'}</p>
+        <div class="row wrap"><button class="btn sm" data-a="logoHochladen">${SET.logoId ? 'Anderes Logo' : 'Logo hochladen'}</button>${SET.logoId ? '<button class="btn sm warn" data-a="logoEntfernen">Entfernen</button>' : ''}</div></div></div></div></div>
+    <div class="card stack" style="margin-top:12px"><h2>Artikel-Buttons</h2><p class="small mut" style="margin:0">Diese Buttons erscheinen beim Erfassen. Der Steuersatz ist nur die Vorauswahl – du kannst ihn bei jedem Einkauf umtippen.</p>
+      <div>${art.map(a => `<div class="artrow"><input value="${esc(a.name)}" data-i="artName" data-id="${a.id}"><div class="seg"><button class="${a.ust === 7 ? 'on' : ''}" data-a="artUst" data-id="${a.id}" data-v="7">7 %</button><button class="${a.ust === 19 ? 'on' : ''}" data-a="artUst" data-id="${a.id}" data-v="19">19 %</button></div><button class="x" data-a="artLoeschen" data-id="${a.id}" aria-label="Artikel löschen">×</button></div>`).join('')}</div>
+      <div><button class="btn" data-a="artNeu">+ Artikel hinzufügen</button></div></div>
+    <div class="card stack" style="margin-top:12px"><h2>Datensicherung (iCloud Drive)</h2>
+      <div class="small"><div class="row jb"><span class="mut">Stand auf diesem Gerät</span><b>${zeit(SYNC.stand)}</b></div><div class="row jb"><span class="mut">Zuletzt gesichert</span><b>${zeit(SYNC.gesichert)}</b></div><div class="row jb"><span class="mut">Zuletzt geladen</span><b>${zeit(SYNC.geladen)}</b></div></div>
+      <div class="row wrap"><button class="btn pri" data-a="syncSave">Jetzt sichern</button><button class="btn" data-a="syncLoad">Datenstand laden</button></div>
+      <label class="check"><input type="checkbox" data-i="syncFrage" ${SET.syncFrage !== false ? 'checked' : ''}> Beim Öffnen fragen, ob der Datenstand geladen werden soll</label>
+      <div class="note info small">Die Daten liegen nur auf diesem Gerät. Die Datei <b>${SYNC_DATEI}</b> in iCloud Drive ist die Sicherung und der Weg zwischen iPad und iPhone: auf dem einen Gerät sichern, auf dem anderen laden.</div></div>
+    <details class="card" style="margin-top:12px"><summary style="cursor:pointer;color:var(--red)"><b>Gefahrenzone</b></summary><p class="small">Löscht alle Daten auf diesem Gerät. Die Sicherungsdatei in iCloud bleibt erhalten.</p><button class="btn warn" data-a="allesLoeschen">Alle Daten auf diesem Gerät löschen</button></details>`;
+}
+let setT;
+A.logoHochladen = async () => {
+  const [f] = await pickFiles('image/png,image/jpeg,image/*'); if(!f) return;
+  let bmp; try { bmp = await createImageBitmap(f); } catch(_){ return alert('Das Bild konnte nicht gelesen werden.'); }
+  const k = Math.min(1, 900 / Math.max(bmp.width, bmp.height)); const c = document.createElement('canvas'); c.width = Math.round(bmp.width * k); c.height = Math.round(bmp.height * k);
+  c.getContext('2d').drawImage(bmp, 0, 0, c.width, c.height);
+  const blob = await new Promise(r => c.toBlob(r, 'image/png'));
+  if(SET.logoId){ await store.del('files', SET.logoId); urlCache.delete(SET.logoId); }
+  const id = 'logo_' + uid(); await store.put('files', { id, type:'image/png', name:'logo.png', size:blob.size, createdAt:nowIso(), data:await blob.arrayBuffer() });
+  SET.logoId = id; LOGO_URL = await fotoUrl(id); await saveSettings(); toast('Logo gespeichert'); rerender();
+};
+A.logoEntfernen = async () => { if(!confirm('Eigenes Logo entfernen?')) return; await store.del('files', SET.logoId); urlCache.delete(SET.logoId); SET.logoId = null; LOGO_URL = ''; await saveSettings(); rerender(); };
+I.setLaden = el => { SET.ladenname = el.value; clearTimeout(setT); setT = setTimeout(async () => { await saveSettings(); renderNav(); }, 500); };
+I.setZeile = el => { SET.ladenzeile = el.value; clearTimeout(setT); setT = setTimeout(saveSettings, 500); };
+I.syncFrage = async el => { SET.syncFrage = el.checked; await saveSettings(); toast('Gespeichert'); renderNav(); };
+I.artName = el => { const a = D.artikel.find(x => x.id === el.dataset.id); a.name = el.value; clearTimeout(setT); setT = setTimeout(() => save('artikel', a).then(renderNav), 500); };
+A.artUst = async el => { const a = D.artikel.find(x => x.id === el.dataset.id); a.ust = +el.dataset.v; await save('artikel', a); rerender(); };
+A.artLoeschen = async el => { const a = D.artikel.find(x => x.id === el.dataset.id); if(!confirm('Button „' + a.name + '“ entfernen? Bereits erfasste Einkäufe bleiben unverändert.')) return; await remove('artikel', a.id); rerender(); };
+A.artNeu = async () => { const max = Math.max(0, ...D.artikel.map(a => a.sort ?? 0)); await save('artikel', { id:uid(), name:'Neuer Artikel', ust:7, sort:max + 1 }); rerender(); const ins = document.querySelectorAll('[data-i="artName"]'); const l = ins[ins.length - 1]; if(l){ l.focus(); l.select(); } };
+A.allesLoeschen = async () => {
+  if(!confirm('Wirklich ALLE Kunden und Einkäufe auf diesem Gerät löschen?')) return;
+  if(prompt('Zur Sicherheit bitte LÖSCHEN eintippen:') !== 'LÖSCHEN') return;
+  await store.clear(); location.hash = 'erfassen'; location.reload();
+};
+
+/* =====================================================================
+   EXPORT – PDF (pdf-lib) und Excel (selbst gebaute .xlsx)
+   ===================================================================== */
+function zeilen(es){
+  const out = [];
+  for(const e of es) e.pos.forEach((p, i) => out.push({ datum:e.datum, kunde:kunde(e.kundeId)?.name || '?', artikel:p.artikel, menge:p.menge, preis:p.preis, ust:p.ust, betrag:posBetrag(p), notiz: i === 0 ? (e.notiz || '') : '' }));
+  return out;
+}
+const dateiName = s => s.replace(/[^\p{L}\p{N} _.-]/gu, '').replace(/\s+/g, ' ').trim();
+
+/* ---- PDF ---- */
+const WINANSI = new Set([...'€‚ƒ„…†‡ˆ‰Š‹ŒŽ‘’“”•–—˜™š›œžŸ']);
+const pdfText = s => [...String(s ?? '')].map(c => { const n = c.charCodeAt(0); return (n >= 32 && n < 127) || (n >= 160 && n < 256) || WINANSI.has(c) ? c : (c === '\n' || c === '\t' ? ' ' : '?'); }).join('');
+async function pdfDoc(titel, unterzeile){
+  const { PDFDocument, StandardFonts, rgb } = PDFLib;
+  const doc = await PDFDocument.create(); doc.setTitle(pdfText(titel)); doc.setCreator('Blumenabo');
+  const f = await doc.embedFont(StandardFonts.Helvetica), fb = await doc.embedFont(StandardFonts.HelveticaBold);
+  const W = 595.28, H = 841.89, L = 48, R = W - 48;
+  const P = { doc, f, fb, rgb, W, H, L, R, page:null, y:0, nr:0 };
+  let logo = null;
+  if(SET.logoId){ const lf = await store.get('files', SET.logoId); if(lf) try { logo = await doc.embedPng(lf.data); } catch(_){} }
+  const BEERE = rgb(.659, .306, .408), SALBEI = rgb(.369, .612, .525), GRUEN = rgb(.176, .369, .271);
+  P.gruen = GRUEN; P.beere = BEERE;
+  P.neu = () => {
+    P.page = doc.addPage([W, H]); P.nr++; const top = H - 40;
+    if(logo){ const h = 44, w = logo.width * h / logo.height; P.page.drawImage(logo, { x:L, y:top - h + 4, width:Math.min(w, 200), height:h * Math.min(1, 200 / w) }); }
+    else { P.page.drawText('FLORALIA', { x:L, y:top - 18, size:22, font:fb, color:BEERE }); P.page.drawText('BLUMEN BEWEGEN', { x:L + 1, y:top - 30, size:7.5, font:f, color:SALBEI }); }
+    const rt = (t, y, size, fo, c) => { const s2 = pdfText(t); P.page.drawText(s2, { x:R - fo.widthOfTextAtSize(s2, size), y, size, font:fo, color:c }); };
+    if(SET.ladenname) rt(SET.ladenname, top - 8, 9, fb, GRUEN);
+    if(SET.ladenzeile) rt(SET.ladenzeile, top - 20, 8, f, rgb(.4, .4, .4));
+    rt('Seite ' + P.nr, top - 32, 8, f, rgb(.5, .5, .5));
+    P.page.drawLine({ start:{ x:L, y:top - 44 }, end:{ x:R, y:top - 44 }, thickness:1.2, color:SALBEI });
+    P.y = top - 72;
+  };
+  P.platz = h => { if(P.y - h < 50){ P.neu(); return true; } return false; };
+  P.text = (t, x, size = 10, bold = false, color, maxW) => { let s = pdfText(t); const fo = bold ? fb : f; if(maxW) s = kuerzen(s, fo, size, maxW); P.page.drawText(s, { x, y:P.y, size, font:fo, color: color || rgb(.1, .12, .11) }); };
+  P.rtext = (t, xr, size = 10, bold = false) => { const s = pdfText(t), fo = bold ? fb : f; P.page.drawText(s, { x:xr - fo.widthOfTextAtSize(s, size), y:P.y, size, font:fo, color:rgb(.1, .12, .11) }); };
+  P.linie = (dick = .5, grau = .8) => P.page.drawLine({ start:{ x:L, y:P.y }, end:{ x:R, y:P.y }, thickness:dick, color:rgb(grau, grau, grau) });
+  P.neu();
+  P.text(titel, L, 18, true, GRUEN); P.y -= 18;
+  if(unterzeile){ P.text(unterzeile, L, 10, false, rgb(.38, .4, .39)); P.y -= 12; }
+  P.text('Erstellt am ' + fmtD(heute()), L, 8.5, false, rgb(.45, .45, .45)); P.y -= 24;
+  return P;
+}
+function kuerzen(s, font, size, w){ if(font.widthOfTextAtSize(s, size) <= w) return s; while(s.length > 1 && font.widthOfTextAtSize(s + '…', size) > w) s = s.slice(0, -1); return s + '…'; }
+function pdfTabelle(P, rows, mitKunde){
+  const { L, R } = P;
+  const cols = mitKunde
+    ? [{ t:'Datum', x:L, w:58 }, { t:'Kunde', x:L + 60, w:110 }, { t:'Artikel', x:L + 174, w:150 }, { t:'Menge', xr:L + 360 }, { t:'USt', xr:L + 400 }, { t:'Betrag', xr:R }]
+    : [{ t:'Datum', x:L, w:58 }, { t:'Artikel', x:L + 62, w:215 }, { t:'Menge', xr:L + 318 }, { t:'Einzelpreis', xr:L + 395 }, { t:'USt', xr:L + 435 }, { t:'Betrag', xr:R }];
+  const kopf = () => { cols.forEach(c => c.xr ? P.rtext(c.t, c.xr, 8.5, true) : P.text(c.t, c.x, 8.5, true)); P.y -= 6; P.linie(.8, .55); P.y -= 13; };
+  kopf();
+  for(const z of rows){
+    const notiz = z.notiz ? kuerzen(pdfText(z.notiz), P.f, 8, mitKunde ? 300 : 330) : '';
+    if(P.platz(notiz ? 26 : 16)) kopf();
+    const v = mitKunde ? [fmtD(z.datum), z.kunde, z.artikel, String(z.menge), z.ust + ' %', eur(z.betrag)] : [fmtD(z.datum), z.artikel, String(z.menge), eur(z.preis), z.ust + ' %', eur(z.betrag)];
+    cols.forEach((c, i) => c.xr ? P.rtext(v[i], c.xr, 9.5) : P.text(v[i], c.x, 9.5, false, null, c.w));
+    if(notiz){ P.y -= 11; P.text(notiz, mitKunde ? L + 174 : L + 62, 8, false, P.rgb(.42, .44, .43)); }
+    P.y -= 5; P.linie(.4, .88); P.y -= 12;
+  }
+}
+function pdfSteuer(P, s, titel = 'Summe'){
+  const { L, R } = P; const x1 = R - 250, xN = R - 160, xU = R - 85;
+  P.platz(110); P.y -= 6;
+  P.text(titel, x1, 10, true); P.y -= 16;
+  P.text('Steuersatz', x1, 8.5, true); P.rtext('Netto', xN, 8.5, true); P.rtext('USt', xU, 8.5, true); P.rtext('Brutto', R, 8.5, true); P.y -= 14;
+  for(const satz of [7, 19]){ const g = s.g[satz]; if(!g.brutto) continue; P.text(satz + ' %', x1, 9.5); P.rtext(eur(g.netto), xN, 9.5); P.rtext(eur(g.ust), xU, 9.5); P.rtext(eur(g.brutto), R, 9.5); P.y -= 14; }
+  P.y += 4; P.page.drawLine({ start:{ x:x1, y:P.y }, end:{ x:R, y:P.y }, thickness:.8, color:P.rgb(.3, .3, .3) }); P.y -= 14;
+  P.text('Gesamt', x1, 10.5, true); P.rtext(eur(s.g[7].netto + s.g[19].netto), xN, 10.5, true); P.rtext(eur(s.g[7].ust + s.g[19].ust), xU, 10.5, true); P.rtext(eur(s.gesamt), R, 10.5, true); P.y -= 24;
+  void L;
+}
+async function pdfKunde(kid, m){
+  const k = kunde(kid), es = einkaeufeVon(kid, m);
+  const P = await pdfDoc(k.name, 'Abo-Einkäufe ' + monatName(m));
+  pdfTabelle(P, zeilen(es), false); pdfSteuer(P, steuer(es));
+  return new Blob([await P.doc.save()], { type:'application/pdf' });
+}
+async function pdfGesamt(m){
+  const es = D.einkaeufe.filter(e => e.datum.startsWith(m));
+  const ks = [...new Set(es.map(e => e.kundeId))].map(kunde).filter(Boolean).sort(byName);
+  const P = await pdfDoc('Gesamtliste ' + monatName(m), ks.length + ' Kunden · ' + es.length + ' Einkäufe');
+  const { L, R } = P; const c = [L, R - 250, R - 170, R - 90, R];
+  const kopf = () => { P.text('Kunde', c[0], 8.5, true); P.rtext('Einkäufe', c[1] + 40, 8.5, true); P.rtext('Brutto 7 %', c[2] + 40, 8.5, true); P.rtext('Brutto 19 %', c[3] + 40, 8.5, true); P.rtext('Gesamt', c[4], 8.5, true); P.text('Rechnung', c[0] + 170, 8.5, true); P.y -= 6; P.linie(.8, .55); P.y -= 13; };
+  kopf();
+  for(const k of ks){
+    if(P.platz(16)) kopf();
+    const ek = einkaeufeVon(k.id, m), s = steuer(ek), erl = D.abrechnungen.find(a => a.id === k.id + '_' + m)?.erledigt;
+    P.text(k.name, c[0], 9.5, false, null, 160); P.text(erl ? 'geschrieben' : 'offen', c[0] + 170, 8.5, false, erl ? P.rgb(.18, .42, .31) : P.rgb(.55, .3, 0));
+    P.rtext(String(ek.length), c[1] + 40, 9.5); P.rtext(eur(s.g[7].brutto), c[2] + 40, 9.5); P.rtext(eur(s.g[19].brutto), c[3] + 40, 9.5); P.rtext(eur(s.gesamt), c[4], 9.5, true);
+    P.y -= 5; P.linie(.4, .88); P.y -= 12;
+  }
+  pdfSteuer(P, steuer(es), 'Summe aller Kunden');
+  for(const k of ks){
+    const ek = einkaeufeVon(k.id, m);
+    if(P.platz(90)) {} else P.y -= 10;
+    P.text(k.name, L, 13, true); P.y -= 20;
+    pdfTabelle(P, zeilen(ek), false); pdfSteuer(P, steuer(ek), 'Summe ' + k.name);
+  }
+  return new Blob([await P.doc.save()], { type:'application/pdf' });
+}
+
+/* ---- Excel (.xlsx) ---- */
+const xmlEsc = s => String(s ?? '').replace(/[&<>"]/g, c => ({ '&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;' }[c])).replace(/[\u0000-\u0008\u000B\u000C\u000E-\u001F]/g, '');
+const colL = n => { let s = ''; n++; while(n){ const r = (n - 1) % 26; s = String.fromCharCode(65 + r) + s; n = Math.floor((n - 1) / 26); } return s; };
+const xDatum = iso => (Date.UTC(+iso.slice(0, 4), +iso.slice(5, 7) - 1, +iso.slice(8, 10)) - Date.UTC(1899, 11, 30)) / 864e5;
+/* Stile: 0 normal · 1 fett · 2 Euro · 3 Datum · 4 Euro fett · 5 Prozent · 6 Titel · 7 Kopfzeile */
+const S = { fett:1, eur:2, dat:3, eurF:4, pro:5, titel:6, kopf:7 };
+async function xlsx(sheets){
+  const zip = new JSZip();
+  zip.file('[Content_Types].xml', `<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Override PartName="/xl/workbook.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet.main+xml"/><Override PartName="/xl/styles.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.styles+xml"/>${sheets.map((_, i) => `<Override PartName="/xl/worksheets/sheet${i + 1}.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/>`).join('')}</Types>`);
+  zip.file('_rels/.rels', `<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="xl/workbook.xml"/></Relationships>`);
+  const used = new Set();
+  const names = sheets.map(s => { let n = s.name.replace(/[\[\]:*?\/\\]/g, '').slice(0, 31) || 'Tabelle'; let b = n, i = 2; while(used.has(n.toLowerCase())) n = b.slice(0, 28) + ' ' + i++; used.add(n.toLowerCase()); return n; });
+  zip.file('xl/workbook.xml', `<?xml version="1.0" encoding="UTF-8" standalone="yes"?><workbook xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships"><sheets>${names.map((n, i) => `<sheet name="${xmlEsc(n)}" sheetId="${i + 1}" r:id="rId${i + 1}"/>`).join('')}</sheets></workbook>`);
+  zip.file('xl/_rels/workbook.xml.rels', `<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">${sheets.map((_, i) => `<Relationship Id="rId${i + 1}" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/worksheet" Target="worksheets/sheet${i + 1}.xml"/>`).join('')}<Relationship Id="rId${sheets.length + 1}" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/styles" Target="styles.xml"/></Relationships>`);
+  zip.file('xl/styles.xml', `<?xml version="1.0" encoding="UTF-8" standalone="yes"?><styleSheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main"><numFmts count="2"><numFmt numFmtId="164" formatCode="#,##0.00\\ &quot;€&quot;"/><numFmt numFmtId="165" formatCode="dd/mm/yyyy"/></numFmts><fonts count="3"><font><sz val="11"/><name val="Calibri"/></font><font><b/><sz val="11"/><name val="Calibri"/></font><font><b/><sz val="14"/><name val="Calibri"/></font></fonts><fills count="3"><fill><patternFill patternType="none"/></fill><fill><patternFill patternType="gray125"/></fill><fill><patternFill patternType="solid"><fgColor rgb="FFE7F1EC"/><bgColor indexed="64"/></patternFill></fill></fills><borders count="2"><border><left/><right/><top/><bottom/><diagonal/></border><border><left/><right/><top/><bottom style="thin"><color rgb="FF8AA89A"/></bottom><diagonal/></border></borders><cellStyleXfs count="1"><xf numFmtId="0" fontId="0" fillId="0" borderId="0"/></cellStyleXfs><cellXfs count="8"><xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0"/><xf numFmtId="0" fontId="1" fillId="0" borderId="0" xfId="0" applyFont="1"/><xf numFmtId="164" fontId="0" fillId="0" borderId="0" xfId="0" applyNumberFormat="1"/><xf numFmtId="165" fontId="0" fillId="0" borderId="0" xfId="0" applyNumberFormat="1"/><xf numFmtId="164" fontId="1" fillId="0" borderId="0" xfId="0" applyNumberFormat="1" applyFont="1"/><xf numFmtId="9" fontId="0" fillId="0" borderId="0" xfId="0" applyNumberFormat="1"/><xf numFmtId="0" fontId="2" fillId="0" borderId="0" xfId="0" applyFont="1"/><xf numFmtId="0" fontId="1" fillId="2" borderId="1" xfId="0" applyFont="1" applyFill="1" applyBorder="1"/></cellXfs><cellStyles count="1"><cellStyle name="Standard" xfId="0" builtinId="0"/></cellStyles></styleSheet>`);
+  sheets.forEach((sh, si) => {
+    const rows = sh.rows.map((r, ri) => `<row r="${ri + 1}">${(r || []).map((c, ci) => {
+      if(c == null || c === '') return '';
+      const ref = colL(ci) + (ri + 1); const o = typeof c === 'object' ? c : { v:c };
+      const st = o.s ? ` s="${o.s}"` : '';
+      if(o.f) return `<c r="${ref}"${st}><f>${xmlEsc(o.f)}</f>${o.v != null ? `<v>${o.v}</v>` : ''}</c>`;
+      if(typeof o.v === 'number') return `<c r="${ref}"${st}><v>${o.v}</v></c>`;
+      return `<c r="${ref}"${st} t="inlineStr"><is><t xml:space="preserve">${xmlEsc(o.v)}</t></is></c>`;
+    }).join('')}</row>`).join('');
+    const cols = sh.cols ? `<cols>${sh.cols.map((w, i) => `<col min="${i + 1}" max="${i + 1}" width="${w}" customWidth="1"/>`).join('')}</cols>` : '';
+    const pane = sh.freeze ? `<sheetViews><sheetView workbookViewId="0"><pane ySplit="${sh.freeze}" topLeftCell="A${sh.freeze + 1}" activePane="bottomLeft" state="frozen"/></sheetView></sheetViews>` : '';
+    zip.file(`xl/worksheets/sheet${si + 1}.xml`, `<?xml version="1.0" encoding="UTF-8" standalone="yes"?><worksheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main">${pane}${cols}<sheetData>${rows}</sheetData>${sh.filter ? `<autoFilter ref="${sh.filter}"/>` : ''}</worksheet>`);
+  });
+  return await zip.generateAsync({ type:'blob', mimeType:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet', compression:'DEFLATE' });
+}
+const e2 = c => Math.round(c) / 100;
+const kopfZeile = arr => arr.map(v => ({ v, s:S.kopf }));
+function blattEinkaeufe(name, es, mitKunde, titel){
+  const rows = [[{ v:titel, s:S.titel }], [SET.ladenname || ''], []];
+  const kopf = mitKunde ? ['Datum', 'Kunde', 'Artikel', 'Menge', 'Einzelpreis', 'USt-Satz', 'Betrag brutto', 'Netto', 'USt', 'Notiz'] : ['Datum', 'Artikel', 'Menge', 'Einzelpreis', 'USt-Satz', 'Betrag brutto', 'Netto', 'USt', 'Notiz'];
+  rows.push(kopfZeile(kopf)); const start = rows.length + 1;
+  for(const z of zeilen(es)){
+    const r = rows.length + 1; const o = mitKunde ? 1 : 0;
+    const B = colL(5 + o), U = colL(4 + o), N = colL(6 + o);
+    const netto = Math.round(z.betrag / (1 + z.ust / 100));
+    rows.push([{ v:xDatum(z.datum), s:S.dat }, ...(mitKunde ? [z.kunde] : []), z.artikel, z.menge, { v:e2(z.preis), s:S.eur }, { v:z.ust / 100, s:S.pro },
+      { f:`${colL(2 + o)}${r}*${colL(3 + o)}${r}`, v:e2(z.betrag), s:S.eur }, { f:`ROUND(${B}${r}/(1+${U}${r}),2)`, v:e2(netto), s:S.eur }, { f:`${B}${r}-${N}${r}`, v:e2(z.betrag - netto), s:S.eur }, z.notiz]);
+  }
+  const end = rows.length; const o = mitKunde ? 1 : 0; const s = steuer(es);
+  rows.push([]);
+  const sumRow = (label, satz) => { const r = rows.length + 1; const B = colL(5 + o), N = colL(6 + o), U = colL(7 + o), P = colL(4 + o); const g = satz ? s.g[satz] : { brutto:s.gesamt, netto:s.g[7].netto + s.g[19].netto, ust:s.g[7].ust + s.g[19].ust };
+    const f = col => satz ? `SUMIF(${P}${start}:${P}${end},${satz / 100},${col}${start}:${col}${end})` : `SUM(${col}${start}:${col}${end})`;
+    const row = new Array(4 + o).fill(null); row[3 + o] = { v:label, s:S.fett };
+    row.push({ f:f(B), v:e2(g.brutto), s:satz ? S.eur : S.eurF }, { f:f(N), v:e2(g.netto), s:satz ? S.eur : S.eurF }, { f:f(U), v:e2(g.ust), s:satz ? S.eur : S.eurF }); rows.push(row); void r; };
+  if(end >= start){ sumRow('Summe 7 %', 7); sumRow('Summe 19 %', 19); sumRow('Gesamt', 0); }
+  return { name, rows, cols: mitKunde ? [11, 24, 22, 7, 12, 9, 14, 12, 11, 30] : [11, 24, 7, 12, 9, 14, 12, 11, 30], freeze:4, filter: end >= start ? `A4:${colL(kopf.length - 1)}${end}` : '' };
+}
+async function xlsxKunde(kid, m){
+  const k = kunde(kid);
+  return xlsx([blattEinkaeufe(k.name, einkaeufeVon(kid, m), false, k.name + ' – ' + monatName(m))]);
+}
+async function xlsxGesamt(m){
+  const es = D.einkaeufe.filter(e => e.datum.startsWith(m)).sort((a, b) => a.datum.localeCompare(b.datum));
+  const ks = [...new Set(es.map(e => e.kundeId))].map(kunde).filter(Boolean).sort(byName);
+  const rows = [[{ v:'Gesamtliste ' + monatName(m), s:S.titel }], [SET.ladenname || ''], [], kopfZeile(['Kunde', 'Einkäufe', 'Brutto 7 %', 'Brutto 19 %', 'Gesamt brutto', 'Netto 7 %', 'USt 7 %', 'Netto 19 %', 'USt 19 %', 'Rechnung geschrieben'])];
+  for(const k of ks){ const ek = einkaeufeVon(k.id, m), s = steuer(ek); const erl = D.abrechnungen.find(a => a.id === k.id + '_' + m)?.erledigt; const r = rows.length + 1;
+    rows.push([k.name, ek.length, { v:e2(s.g[7].brutto), s:S.eur }, { v:e2(s.g[19].brutto), s:S.eur }, { f:`C${r}+D${r}`, v:e2(s.gesamt), s:S.eurF }, { v:e2(s.g[7].netto), s:S.eur }, { v:e2(s.g[7].ust), s:S.eur }, { v:e2(s.g[19].netto), s:S.eur }, { v:e2(s.g[19].ust), s:S.eur }, erl ? 'ja' : 'nein']); }
+  const a = 5, b = rows.length, s = steuer(es);
+  if(b >= a) rows.push([{ v:'Summe', s:S.fett }, { f:`SUM(B${a}:B${b})`, v:es.length, s:S.fett }, ...[['C', s.g[7].brutto], ['D', s.g[19].brutto], ['E', s.gesamt], ['F', s.g[7].netto], ['G', s.g[7].ust], ['H', s.g[19].netto], ['I', s.g[19].ust]].map(([c, v]) => ({ f:`SUM(${c}${a}:${c}${b})`, v:e2(v), s:S.eurF }))]);
+  return xlsx([{ name:'Übersicht', rows, cols:[28, 10, 13, 13, 15, 13, 11, 13, 11, 20], freeze:4 }, blattEinkaeufe('Einkäufe', es, true, 'Alle Einkäufe ' + monatName(m))]);
+}
+
+/* ---- Datei bereitstellen (Teilen-Menü oder Download) ---- */
+function download(blob, name){ const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = name; document.body.appendChild(a); a.click(); setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 4000); }
+let F = null;
+async function bereitstellen(titel, bauen){
+  F = { titel, step:'bau' };
+  const draw = () => openModal({ title:titel, body: F.step === 'bau' ? `<div class="card">Datei wird erstellt …</div>`
+      : `<div class="stack"><div class="card"><div class="row jb"><b style="word-break:break-all">${esc(F.name)}</b><span class="mut small">${Math.max(1, Math.round(F.blob.size / 1024))} KB</span></div></div>${F.fehler ? `<div class="note warn small">${esc(F.fehler)}</div>` : ''}</div>`,
+    foot: F.step === 'bau' ? '' : `<button class="btn" data-a="closeModal">Schließen</button><button class="btn" data-a="dateiDl">Herunterladen</button><button class="btn pri" data-a="dateiTeilen">Teilen / Sichern</button>` });
+  draw();
+  try { const r = await bauen(); F.blob = r.blob; F.name = r.name; F.step = 'bereit'; draw(); }
+  catch(e){ console.error(e); closeModal(); alert('Export fehlgeschlagen: ' + e.message); }
+  F.draw = draw;
+}
+A.dateiDl = () => download(F.blob, F.name);
+A.dateiTeilen = async () => {
+  const file = new File([F.blob], F.name, { type:F.blob.type });
+  if(navigator.canShare && navigator.canShare({ files:[file] })){
+    try { await navigator.share({ files:[file], title:F.name }); closeModal(); } catch(e){ if(e.name !== 'AbortError'){ F.fehler = 'Teilen nicht möglich. Nutze „Herunterladen“.'; F.draw(); } }
+  } else { F.fehler = 'Dieser Browser kann nicht teilen. Nutze „Herunterladen“.'; F.draw(); }
+};
+A.exportKunde = el => { const k = kunde(el.dataset.id), f = el.dataset.f, m = MON;
+  bereitstellen(f === 'pdf' ? 'PDF für ' + k.name : 'Excel für ' + k.name, async () => ({ blob: f === 'pdf' ? await pdfKunde(k.id, m) : await xlsxKunde(k.id, m), name: dateiName(`Blumenabo ${m} ${k.name}`) + (f === 'pdf' ? '.pdf' : '.xlsx') })); };
+A.exportGesamt = el => { const f = el.dataset.f, m = MON;
+  bereitstellen(f === 'pdf' ? 'Gesamtliste als PDF' : 'Gesamtliste als Excel', async () => ({ blob: f === 'pdf' ? await pdfGesamt(m) : await xlsxGesamt(m), name: `Blumenabo ${m} Gesamtliste` + (f === 'pdf' ? '.pdf' : '.xlsx') })); };
+
+/* =====================================================================
+   DATENSICHERUNG – Datei Blumenabo_Daten.zip in iCloud Drive
+   ===================================================================== */
+function pickFiles(accept){
+  return new Promise(res => {
+    const old = $('#picker'); const inp = old.cloneNode(); old.replaceWith(inp);
+    inp.accept = accept; inp.value = '';
+    inp.onchange = () => res([...inp.files]);
+    window.addEventListener('focus', () => setTimeout(() => { if(!inp.files.length) res([]); }, 1200), { once:true });
+    inp.click();
+  });
+}
+async function buildDataZip(){
+  const zip = new JSZip();
+  const data = { app:'blumenabo', version:1, erstellt:nowIso(), stand:SYNC.stand, daten:{} };
+  for(const c of COLLS) data.daten[c] = D[c];
+  data.daten.settings = [SET];
+  zip.file('daten.json', JSON.stringify(data));
+  const meta = {};
+  for(const f of await store.all('files')){ zip.file('dateien/' + f.id, f.data, { binary:true }); meta[f.id] = { name:f.name, type:f.type, size:f.size, createdAt:f.createdAt }; }
+  zip.file('dateien.json', JSON.stringify(meta));
+  return await zip.generateAsync({ type:'blob', compression:'DEFLATE', compressionOptions:{ level:6 } });
+}
+async function readDataZip(file){
+  let zip; try { zip = await JSZip.loadAsync(await file.arrayBuffer()); } catch(_){ throw new Error('Das ist keine gültige Blumenabo-Datei.'); }
+  const dj = zip.file('daten.json'); if(!dj) throw new Error('Das ist keine Blumenabo-Datei.');
+  const data = JSON.parse(await dj.async('string')); if(data.app !== 'blumenabo') throw new Error('Das ist keine Blumenabo-Datei.');
+  return { zip, data };
+}
+async function importData(zip, data, dateiname){
+  const mj = zip.file('dateien.json'); const meta = mj ? JSON.parse(await mj.async('string')) : {};
+  await store.clear(); urlCache.clear();
+  for(const c of COLLS){ D[c] = data.daten[c] || []; for(const o of D[c]) await store.put(c, o); }
+  SET = (data.daten.settings || []).find(s => s.id === 'main') || { id:'main', ladenname:'', ladenzeile:'', syncFrage:true };
+  LOGO_URL = '';
+  await store.put('settings', SET);
+  for(const [id, m] of Object.entries(meta)){ const f = zip.file('dateien/' + id); if(f) await store.put('files', { id, ...m, data: await f.async('arraybuffer') }); }
+  if(SET.logoId) LOGO_URL = await fotoUrl(SET.logoId);
+  SYNC = { id:'sync', stand:data.stand || data.erstellt, aenderungen:0, gesichert:SYNC?.gesichert || '', geladen:nowIso(), datei:dateiname };
+  await store.put('settings', SYNC);
+}
+A.syncLoad = async () => {
+  const [file] = await pickFiles('.zip,application/zip,application/x-zip-compressed'); if(!file) return;
+  let r; try { r = await readDataZip(file); } catch(e){ return alert(e.message); }
+  const lokal = SYNC.stand, offen = ungesichert(), fs = r.data.stand || r.data.erstellt || '';
+  if(lokal && offen && fs < lokal){
+    if(!confirm('Achtung: Auf diesem Gerät gibt es ' + offen + ' Änderung(en), die NICHT in der Datei sind.\n\nDatei: Stand ' + zeit(fs) + '\nGerät: Stand ' + zeit(lokal) + '\n\nWenn du die Datei lädst, gehen diese Änderungen verloren. Trotzdem laden?')) return;
+  } else if(lokal && fs < lokal && !offen){
+    if(!confirm('Die gewählte Datei (Stand ' + zeit(fs) + ') ist älter als die Daten auf diesem Gerät (Stand ' + zeit(lokal) + ').\n\nTrotzdem die ältere Datei laden?')) return;
+  }
+  toast('Datenstand wird geladen …');
+  await importData(r.zip, r.data, file.name);
+  resetE(); closeModal(); toast('Datenstand geladen');
+  if(!location.hash) location.hash = 'erfassen'; render();
+};
+A.syncSave = async (el, ev) => {
+  ev?.preventDefault();
+  F = { step:'bau' };
+  const draw = () => openModal({ title:'Datenstand sichern', body: F.step === 'bau' ? `<div class="card">Datei wird erstellt …</div>`
+    : `<div class="stack"><div class="card"><div class="row jb"><b>${SYNC_DATEI}</b><span class="mut small">${F.blob.size < 1048576 ? Math.max(1, Math.round(F.blob.size / 1024)) + ' KB' : (F.blob.size / 1048576).toFixed(1) + ' MB'}</span></div><div class="small mut">Stand ${zeit(SYNC.stand)}</div></div>
+       <div class="note info small">So geht's: Auf <b>„In Dateien sichern“</b> tippen → im Teilen-Menü <b>„In Dateien sichern“</b> wählen → Ordner <b>iCloud Drive › Blumenabo</b> wählen → bei der Frage <b>„Ersetzen“</b> tippen.</div>
+       ${F.fehler ? `<div class="note warn small">${esc(F.fehler)}</div>` : ''}</div>`,
+    foot: F.step === 'bau' ? '' : `<button class="btn" data-a="closeModal">Abbrechen</button><button class="btn" data-a="syncDl">Herunterladen</button><button class="btn pri" data-a="syncShare">In Dateien sichern</button>` });
+  F.draw = draw; draw();
+  try { F.blob = await buildDataZip(); F.step = 'bereit'; draw(); }
+  catch(e){ console.error(e); closeModal(); alert('Sichern fehlgeschlagen: ' + e.message); }
+};
+async function syncDone(){
+  SYNC.aenderungen = 0; SYNC.gesichert = nowIso(); SYNC.datei = SYNC_DATEI; await store.put('settings', SYNC);
+  closeModal(); toast('Gesichert'); rerender();
+}
+A.syncShare = async () => {
+  const file = new File([F.blob], SYNC_DATEI, { type:'application/zip' });
+  if(navigator.canShare && navigator.canShare({ files:[file] })){
+    try { await navigator.share({ files:[file], title:'Blumenabo – Datenstand' }); await syncDone(); }
+    catch(e){ if(e.name === 'AbortError') return; F.fehler = 'Teilen nicht möglich (' + e.message + '). Nutze „Herunterladen“.'; F.draw(); }
+  } else { F.fehler = 'Dieser Browser kann Dateien nicht über das Teilen-Menü sichern. Nutze „Herunterladen“.'; F.draw(); }
+};
+A.syncDl = async () => { download(F.blob, SYNC_DATEI); if(confirm('Wurde die Datei gespeichert?\n\nTipp: In den Einstellungen unter Apps › Safari › Downloads kannst du „iCloud Drive“ als Ziel wählen.')) await syncDone(); };
+
+function syncStart(){
+  if(!SYNC.stand){
+    openModal({ title:'Willkommen bei Blumenabo', body:`<div class="stack"><p style="margin:0">Gibt es schon eine Sicherung <b>${SYNC_DATEI}</b> in iCloud Drive (zum Beispiel vom iPad oder iPhone)? Dann lade sie jetzt.</p><p class="small mut" style="margin:0">Sonst beginnst du einfach neu und legst den ersten Kunden an.</p></div>`,
+      foot:`<button class="btn" data-a="neuBeginnen">Neu beginnen</button><button class="btn pri" data-a="syncLoad">Sicherung laden</button>` });
+    return;
+  }
+  if(SET.syncFrage === false) return;
+  openModal({ title:'Datenstand laden?', body:`<div class="stack">
+      <p style="margin:0">Damit du mit dem neuesten Stand arbeitest, lade die Datei <b>${SYNC_DATEI}</b> aus iCloud Drive.</p>
+      <div class="card small"><div class="row jb"><span class="mut">Stand auf diesem Gerät</span><b>${zeit(SYNC.stand)}</b></div>
+      <div class="row jb"><span class="mut">Zuletzt gesichert</span><b>${zeit(SYNC.gesichert)}</b></div><div class="row jb"><span class="mut">Zuletzt geladen</span><b>${zeit(SYNC.geladen)}</b></div></div>
+      ${ungesichert() ? `<div class="note warn small">Auf diesem Gerät gibt es ungesicherte Änderungen. Sichere sie zuerst, statt zu laden.</div>` : ''}</div>`,
+    foot:`<button class="btn" data-a="closeModal">Mit Gerätestand weiter</button>${ungesichert() ? '<button class="btn" data-a="syncSaveStart">Erst sichern</button>' : ''}<button class="btn pri" data-a="syncLoad">Datei laden</button>` });
+}
+A.neuBeginnen = async () => { await touch(); SYNC.aenderungen = 0; await store.put('settings', SYNC); closeModal(); render(); };
+A.syncSaveStart = () => { closeModal(); A.syncSave(); };
+window.addEventListener('beforeunload', e => { if(SYNC && ungesichert()){ e.preventDefault(); e.returnValue = ''; } });
+document.addEventListener('visibilitychange', () => {
+  if(document.visibilityState !== 'visible' || !SYNC || $('#modal').classList.contains('on')) return;
+  const last = SYNC.geladen || SYNC.gesichert;
+  if(last && Date.now() - new Date(last).getTime() > 6 * 3600e3 && !ungesichert()) syncStart();
+});
+
+/* ---------- Dialog ---------- */
+function openModal({ title, body, foot }){ const m = $('#modal'); m.querySelector('.mh').textContent = title; m.querySelector('.mb').innerHTML = body; m.querySelector('.mf').innerHTML = foot || ''; m.classList.add('on'); }
+function closeModal(){ $('#modal').classList.remove('on'); }
+A.closeModal = closeModal;
+
+/* ---------- Ereignisse ---------- */
+document.addEventListener('click', ev => {
+  const el = ev.target.closest('[data-a]'); if(!el) return;
+  const fn = A[el.dataset.a]; if(!fn) return;
+  if(el.tagName === 'A') ev.preventDefault();
+  Promise.resolve(fn(el, ev)).catch(e => { console.error(e); alert('Fehler: ' + e.message); });
+});
+document.addEventListener('input', ev => { const el = ev.target.closest('[data-i]'); if(el && el.type !== 'checkbox' && I[el.dataset.i]) I[el.dataset.i](el); });
+document.addEventListener('change', ev => { const el = ev.target.closest('[data-i]'); if(el && (el.type === 'checkbox' || el.type === 'date') && I[el.dataset.i]) I[el.dataset.i](el); });
+document.addEventListener('focusout', ev => { const el = ev.target; if(el.dataset && el.dataset.i === 'posPreis'){ const p = E.pos[+el.dataset.idx]; if(p && p.preis != null) el.value = eurIn(p.preis); } });
+
+/* ---------- Start ---------- */
+(async function start(){
+  try { await store.open(); await loadAll(); }
+  catch(e){ document.body.innerHTML = '<p style="padding:20px">Die Datenbank konnte nicht geöffnet werden. Bitte Safari normal (nicht privat) verwenden.</p>'; return; }
+  if(!D.artikel.length && !SYNC.stand){
+    STANDARD_ARTIKEL.forEach((a, i) => { const o = { id:uid(), ...a, sort:i, createdAt:nowIso(), updatedAt:nowIso() }; D.artikel.push(o); store.put('artikel', o); });
+  }
+  if(!location.hash) history.replaceState(null, '', '#erfassen');
+  render(); syncStart();
+  if('serviceWorker' in navigator && location.protocol === 'https:') navigator.serviceWorker.register('sw.js').catch(() => {});
+})();
+</script>
+</body>
+</html>
