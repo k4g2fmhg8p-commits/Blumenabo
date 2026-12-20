@@ -15,6 +15,7 @@
 <style>
 :root{--grn:#2D5E45;--grn2:#224A36;--grnbg:#E5EEE8;--rose:#A84E68;--rosebg:#F6E8ED;--sage:#5E9C86;--cream:#F5EDE1;--ink:#1F2A24;--mut:#5F6A63;--bg:#F8F4EE;--card:#fff;--line:#EAE2D6;--line2:#D9CFC0;--head:'Avenir Next Condensed','Arial Narrow','Roboto Condensed',sans-serif;--amber:#8A4B00;--amberbg:#FFF4E5;--amberln:#F2C38B;--red:#B3261E;--redbg:#FDECEC;color-scheme:light}
 *{box-sizing:border-box;min-width:0}
+img{max-width:100%;height:auto}
 html,body{margin:0}
 body{font:16px/1.45 -apple-system,BlinkMacSystemFont,"SF Pro Text","Segoe UI",system-ui,sans-serif;color:var(--ink);background:var(--bg);-webkit-text-size-adjust:100%;overflow-x:clip}
 button,input,select,textarea{font:inherit;color:inherit}
@@ -147,6 +148,13 @@ th{font-size:12px;color:var(--mut);font-weight:600}
 #toast{position:fixed;left:50%;bottom:calc(90px + env(safe-area-inset-bottom));transform:translateX(-50%);background:var(--grn);color:#fff;padding:10px 16px;border-radius:999px;font-weight:600;opacity:0;pointer-events:none;transition:opacity .2s;z-index:60;max-width:92vw;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 #toast.on{opacity:1}
 .artrow{display:grid;grid-template-columns:1fr auto auto;gap:8px;align-items:center}
+.kgrid7{display:grid;grid-template-columns:repeat(7,1fr);gap:4px;text-align:center}
+.kgrid7 .kw{font-size:12px;color:var(--mut);font-weight:600;padding:2px 0}
+.ktag{display:flex;flex-direction:column;align-items:center;justify-content:center;min-height:42px;border-radius:10px;color:var(--ink);text-decoration:none;font-variant-numeric:tabular-nums;position:relative}
+.ktag.hat{background:var(--grnbg);font-weight:700;color:var(--grn)}
+.ktag.heute span{background:var(--rose);color:#fff;border-radius:999px;min-width:26px;line-height:26px;display:inline-block}
+.ktag i{font-style:normal;font-size:10px;line-height:1;color:var(--rose);font-weight:700}
+audio{display:block}
 .artrow+.artrow{margin-top:8px}
 </style>
 </head>
@@ -229,7 +237,7 @@ async function loadAll(){
   LOGO_URL = (SET.logoId && await fotoUrl(SET.logoId)) || LOGO_STANDARD;
   SYNC = await store.get('settings', 'sync') || { id:'sync', stand:'', aenderungen:0, gesichert:'', geladen:'', datei:'' };
 }
-async function touch(){ SYNC.stand = nowIso(); SYNC.aenderungen = (SYNC.aenderungen || 0) + 1; await store.put('settings', SYNC); }
+async function touch(){ SYNC.stand = nowIso(); SYNC.aenderungen = (SYNC.aenderungen || 0) + 1; await store.put('settings', SYNC); if(typeof driveNachAenderung === 'function') driveNachAenderung(); }
 async function save(c, o){
   o.updatedAt = nowIso(); if(!o.createdAt) o.createdAt = o.updatedAt;
   const i = D[c].findIndex(x => x.id === o.id); if(i >= 0) D[c][i] = o; else D[c].push(o);
@@ -285,33 +293,37 @@ const ICON = {
   erfassen:'<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 8v8M8 12h8"/></svg>',
   monat:'<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg>',
   kunden:'<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.8-3.6 3.4-5.5 6.5-5.5s5.7 1.9 6.5 5.5"/><path d="M16 5a3 3 0 0 1 0 6M18 14.5c1.9.7 3 2.6 3.5 5.5"/></svg>',
+  auftraege:'<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a8.5 8.5 0 0 1-12.6 7.4L3 21l1.6-5.2A8.5 8.5 0 1 1 21 12z"/><path d="M9 10h6M9 14h4"/></svg>',
   sichern:'<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 18a4.5 4.5 0 0 1-.6-9 6 6 0 0 1 11.4 1.5A3.8 3.8 0 0 1 17.5 18"/><path d="M12 12v8M9 15l3-3 3 3"/></svg>',
   einst:'<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg>'
 };
 function route(){ const h = location.hash.slice(1) || 'erfassen'; const [v, arg] = h.split('/'); return { v, arg: arg ? decodeURIComponent(arg) : '' }; }
 function renderNav(){
   const { v } = route(); const n = ungesichert();
-  const a = (id, txt, href) => `<a href="#${href || id}" class="${v === id || (id === 'kunden' && v === 'kunde') ? 'on' : ''}">${ICON[id]}<span>${txt}</span></a>`;
+  const ein = typeof eingangAnzahl === 'function' ? eingangAnzahl() : 0;
+  const auto = typeof driveSicherungAktiv === 'function' && driveSicherungAktiv();
+  const a = (id, txt, href, cnt) => `<a href="#${href || id}" class="${v === id || (id === 'kunden' && v === 'kunde') || (id === 'auftraege' && v === 'auftrag') ? 'on' : ''}">${ICON[id]}<span>${txt}</span>${cnt ? `<span class="cnt">${cnt}</span>` : ''}</a>`;
   $('#side').innerHTML = `<div class="brand">${logoHtml(true)}<small>Blumenabo</small></div>
-    ${a('erfassen', 'Erfassen')}${a('monat', 'Monat')}${a('kunden', 'Kunden')}
+    ${a('erfassen', 'Erfassen')}${a('auftraege', 'Aufträge', '', ein)}${a('monat', 'Monat')}${a('kunden', 'Kunden')}
     <div class="sp"></div>
-    <a href="#" data-a="syncSave">${ICON.sichern}<span>Sichern</span>${n ? `<span class="cnt">${n}</span>` : ''}</a>
+    ${auto ? '' : `<a href="#" data-a="syncSave">${ICON.sichern}<span>Sichern</span>${n ? `<span class="cnt">${n}</span>` : ''}</a>`}
     ${a('einst', '<span class="lg">Einstellungen</span><span class="kz">Mehr</span>')}`;
 }
+const VIEWS = { erfassen:vErfassen, monat:vMonat, kunden:vKunden, kunde:vKunde, einst:vEinst };
 function render(){
   renderNav();
   const { v, arg } = route();
-  const views = { erfassen:vErfassen, monat:vMonat, kunden:vKunden, kunde:vKunde, einst:vEinst };
-  $('#main').innerHTML = mhead() + banner() + (views[v] || vErfassen)(arg);
+  $('#main').innerHTML = mhead() + banner() + (VIEWS[v] || vErfassen)(arg);
   afterRender();
   window.scrollTo(0, 0);
 }
-function rerender(){ const y = window.scrollY; renderNav(); const { v, arg } = route(); const views = { erfassen:vErfassen, monat:vMonat, kunden:vKunden, kunde:vKunde, einst:vEinst }; $('#main').innerHTML = mhead() + banner() + (views[v] || vErfassen)(arg); afterRender(); window.scrollTo(0, y); }
+function rerender(){ const y = window.scrollY; renderNav(); const { v, arg } = route(); $('#main').innerHTML = mhead() + banner() + (VIEWS[v] || vErfassen)(arg); afterRender(); window.scrollTo(0, y); }
 const mhead = () => `<div class="mhead">${logoHtml(false)}</div>`;
 async function afterRender(){
   for(const img of document.querySelectorAll('img[data-foto]')){ const u = await fotoUrl(img.dataset.foto); if(u) img.src = u; }
 }
 function banner(){
+  if(typeof driveBanner === 'function' && driveSicherungAktiv()) return driveBanner();
   const n = ungesichert(); if(!n) return '';
   return `<div class="note warn row jb wrap" style="margin-bottom:14px"><span><b>${n === 1 ? '1 Änderung' : n + ' Änderungen'} noch nicht gesichert.</b> Vor dem Schließen bitte sichern.</span><button class="btn sm pri" data-a="syncSave">Jetzt sichern</button></div>`;
 }
@@ -559,7 +571,8 @@ I.erledigt = async el => { const id = el.dataset.id + '_' + MON; await save('abr
 function vEinst(){
   const art = [...D.artikel].sort((a, b) => (a.sort ?? 0) - (b.sort ?? 0) || byName(a, b));
   return `<div class="top"><h1>Einstellungen</h1></div>
-    <div class="card stack"><h2>Laden</h2>
+    ${typeof vGoogleKarte === 'function' ? vGoogleKarte() : ''}
+    <div class="card stack" style="margin-top:12px"><h2>Laden</h2>
       <div><label class="lbl" for="sLaden">Name des Ladens (steht oben auf den Exporten)</label><input id="sLaden" value="${esc(SET.ladenname)}" data-i="setLaden" placeholder="z. B. Blumen Christina"></div>
       <div><label class="lbl" for="sZeile">Zweite Zeile <span class="mut" style="font-weight:400">(optional, z. B. Adresse)</span></label><input id="sZeile" value="${esc(SET.ladenzeile)}" data-i="setZeile"></div>
       <div><span class="lbl">Logo</span><div class="row wrap" style="gap:14px"><div style="width:200px;background:#fff;border:1px solid var(--line);border-radius:12px;padding:10px">${logoHtml(true)}</div>
@@ -568,11 +581,11 @@ function vEinst(){
     <div class="card stack" style="margin-top:12px"><h2>Artikel-Buttons</h2><p class="small mut" style="margin:0">Diese Buttons erscheinen beim Erfassen. Der Steuersatz ist nur die Vorauswahl – du kannst ihn bei jedem Einkauf umtippen.</p>
       <div>${art.map(a => `<div class="artrow"><input value="${esc(a.name)}" data-i="artName" data-id="${a.id}"><div class="seg"><button class="${a.ust === 7 ? 'on' : ''}" data-a="artUst" data-id="${a.id}" data-v="7">7 %</button><button class="${a.ust === 19 ? 'on' : ''}" data-a="artUst" data-id="${a.id}" data-v="19">19 %</button></div><button class="x" data-a="artLoeschen" data-id="${a.id}" aria-label="Artikel löschen">×</button></div>`).join('')}</div>
       <div><button class="btn" data-a="artNeu">+ Artikel hinzufügen</button></div></div>
-    <div class="card stack" style="margin-top:12px"><h2>Datensicherung (iCloud Drive)</h2>
+    ${typeof driveSicherungAktiv === 'function' && driveSicherungAktiv() ? vDriveSicherungKarte() : `<div class="card stack" style="margin-top:12px"><h2>Datensicherung (iCloud Drive)</h2>
       <div class="small"><div class="row jb"><span class="mut">Stand auf diesem Gerät</span><b>${zeit(SYNC.stand)}</b></div><div class="row jb"><span class="mut">Zuletzt gesichert</span><b>${zeit(SYNC.gesichert)}</b></div><div class="row jb"><span class="mut">Zuletzt geladen</span><b>${zeit(SYNC.geladen)}</b></div></div>
       <div class="row wrap"><button class="btn pri" data-a="syncSave">Jetzt sichern</button><button class="btn" data-a="syncLoad">Datenstand laden</button></div>
       <label class="check"><input type="checkbox" data-i="syncFrage" ${SET.syncFrage !== false ? 'checked' : ''}> Beim Öffnen fragen, ob der Datenstand geladen werden soll</label>
-      <div class="note info small">Die Daten liegen nur auf diesem Gerät. Die Datei <b>${SYNC_DATEI}</b> in iCloud Drive ist die Sicherung und der Weg zwischen iPad und iPhone: auf dem einen Gerät sichern, auf dem anderen laden.</div></div>
+      <div class="note info small">Die Daten liegen nur auf diesem Gerät. Die Datei <b>${SYNC_DATEI}</b> in iCloud Drive ist die Sicherung und der Weg zwischen iPad und iPhone: auf dem einen Gerät sichern, auf dem anderen laden.</div>${typeof googleVerbunden === 'function' && googleVerbunden() ? '<button class="btn" data-a="driveSicherungEin">Stattdessen automatisch in Google Drive sichern</button>' : ''}</div>`}
     <details class="card" style="margin-top:12px"><summary style="cursor:pointer;color:var(--red)"><b>Gefahrenzone</b></summary><p class="small">Löscht alle Daten auf diesem Gerät. Die Sicherungsdatei in iCloud bleibt erhalten.</p><button class="btn warn" data-a="allesLoeschen">Alle Daten auf diesem Gerät löschen</button></details>`;
 }
 let setT;
@@ -830,7 +843,9 @@ async function importData(zip, data, dateiname){
   const mj = zip.file('dateien.json'); const meta = mj ? JSON.parse(await mj.async('string')) : {};
   await store.clear(); urlCache.clear();
   for(const c of COLLS){ D[c] = data.daten[c] || []; for(const o of D[c]) await store.put(c, o); }
+  const lokalGoogle = SET && SET.google;
   SET = (data.daten.settings || []).find(s => s.id === 'main') || { id:'main', ladenname:'', ladenzeile:'', syncFrage:true };
+  if(lokalGoogle) SET.google = { ...lokalGoogle, ...(SET.google || {}), clientId:(SET.google && SET.google.clientId) || lokalGoogle.clientId };
   LOGO_URL = LOGO_STANDARD;
   await store.put('settings', SET);
   for(const [id, m] of Object.entries(meta)){ const f = zip.file('dateien/' + id); if(f) await store.put('files', { id, ...m, data: await f.async('arraybuffer') }); }
@@ -893,9 +908,10 @@ function syncStart(){
 }
 A.neuBeginnen = async () => { await touch(); SYNC.aenderungen = 0; await store.put('settings', SYNC); closeModal(); render(); };
 A.syncSaveStart = () => { closeModal(); A.syncSave(); };
-window.addEventListener('beforeunload', e => { if(SYNC && ungesichert()){ e.preventDefault(); e.returnValue = ''; } });
+window.addEventListener('beforeunload', e => { if(SYNC && ungesichert() && !(typeof driveSicherungAktiv === 'function' && driveSicherungAktiv() && !driveFehler())){ e.preventDefault(); e.returnValue = ''; } });
 document.addEventListener('visibilitychange', () => {
   if(document.visibilityState !== 'visible' || !SYNC || $('#modal').classList.contains('on')) return;
+  if(typeof driveSicherungAktiv === 'function' && driveSicherungAktiv()) return driveStart();
   const last = SYNC.geladen || SYNC.gesichert;
   if(last && Date.now() - new Date(last).getTime() > 6 * 3600e3 && !ungesichert()) syncStart();
 });
@@ -923,10 +939,15 @@ document.addEventListener('focusout', ev => { const el = ev.target; if(el.datase
   if(!D.artikel.length && !SYNC.stand){
     STANDARD_ARTIKEL.forEach((a, i) => { const o = { id:uid(), ...a, sort:i, createdAt:nowIso(), updatedAt:nowIso() }; D.artikel.push(o); store.put('artikel', o); });
   }
+  const gi = typeof googleInit === 'function' ? await googleInit() : 'ok';
+  if(gi === 'weiterleitung') return;
   if(!location.hash) history.replaceState(null, '', '#erfassen');
-  render(); syncStart();
+  render();
+  if(typeof driveSicherungAktiv === 'function' && driveSicherungAktiv()) driveStart(); else if(gi !== 'zurueck') syncStart();
+  if(typeof auftraegeStart === 'function') auftraegeStart();
   if('serviceWorker' in navigator && location.protocol === 'https:') navigator.serviceWorker.register('sw.js').catch(() => {});
 })();
 </script>
+<script src="auftraege.js"></script>
 </body>
 </html>

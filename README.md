@@ -13,6 +13,17 @@ Die Rechnung selbst wird weiterhin im Buchhaltungsprogramm geschrieben.
 - **Export** pro Kunde und als Gesamtliste, jeweils als **PDF** und **Excel (.xlsx)**
 - **Logo:** Floralia-Logo in App, PDFs und App-Symbol; in den Einstellungen austauschbar
 
+## Aufträge aus WhatsApp (Google)
+- WhatsApp-Sprachnachricht oder Foto eines Zettels per Teilen in den Drive-Ordner **„Floralia Eingang“** legen
+- Die App holt neue Dateien ab, **Gemini** schreibt sie ab und liest Ort, Datum, Zweck, Kunde und weitere Punkte heraus
+- Nach dem Prüfen landet der Auftrag im Google Kalender **„Floralia Aufträge“** – die einzige Quelle für Termine.
+  Änderungen im iPhone-Kalender erscheinen auch in der App.
+- In der App: Aufnahme per Mikrofon, Foto/Datei, Text (auch diktiert), Kalenderansicht, Status, Verknüpfung mit Abo-Kunden
+- Anhänge werden nach einer einstellbaren Frist (Standard 3 Monate nach dem Termin) gelöscht
+- Optional: automatische Sicherung der Abo-Daten in Google Drive mit Konflikterkennung zwischen iPad und iPhone
+- Einrichtung: Google Workspace (mit Auftragsverarbeitungsvertrag), Google-Cloud-Projekt mit Client-ID und Gemini-Schlüssel.
+  Der Gemini-Schlüssel wird nur im Gerät gespeichert, nie im Repo.
+
 ## Wo liegen die Daten?
 **Nur auf dem Gerät**, in der Datenbank des Browsers (IndexedDB).
 Dieses Repository enthält ausschließlich das Programm – keine Kundendaten.
@@ -26,7 +37,8 @@ Beim Öffnen fragt die App, ob der letzte Datenstand geladen werden soll; vor de
 3. Die App startet dann im Vollbild und funktioniert auch offline.
 
 ## Aufbau
-- `index.html` – die komplette App
+- `index.html` – Abo-Erfassung, Kunden, Monatsübersicht, Export
+- `auftraege.js` – Google-Anmeldung, Aufträge, Drive-Sicherung
 - `lib/` – pdf-lib und JSZip (MIT-Lizenz)
 - `sw.js` – Offline-Start
 - `manifest.webmanifest`, `icons/` – Web-App-Einstellungen
