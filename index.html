@@ -237,7 +237,8 @@ async function loadAll(){
   LOGO_URL = (SET.logoId && await fotoUrl(SET.logoId)) || LOGO_STANDARD;
   SYNC = await store.get('settings', 'sync') || { id:'sync', stand:'', aenderungen:0, gesichert:'', geladen:'', datei:'' };
 }
-async function touch(){ SYNC.stand = nowIso(); SYNC.aenderungen = (SYNC.aenderungen || 0) + 1; await store.put('settings', SYNC); if(typeof driveNachAenderung === 'function') driveNachAenderung(); }
+async function touch(){ if(PERSIST.status === 'nicht gewährt' && !PERSIST.nachgefragt){ PERSIST.nachgefragt = true; speicherPruefen(true); }
+  SYNC.stand = nowIso(); SYNC.aenderungen = (SYNC.aenderungen || 0) + 1; await store.put('settings', SYNC); if(typeof driveNachAenderung === 'function') driveNachAenderung(); }
 async function save(c, o){
   o.updatedAt = nowIso(); if(!o.createdAt) o.createdAt = o.updatedAt;
   const i = D[c].findIndex(x => x.id === o.id); if(i >= 0) D[c][i] = o; else D[c].push(o);
@@ -586,6 +587,7 @@ function vEinst(){
       <div class="row wrap"><button class="btn pri" data-a="syncSave">Jetzt sichern</button><button class="btn" data-a="syncLoad">Datenstand laden</button></div>
       <label class="check"><input type="checkbox" data-i="syncFrage" ${SET.syncFrage !== false ? 'checked' : ''}> Beim Öffnen fragen, ob der Datenstand geladen werden soll</label>
       <div class="note info small">Die Daten liegen nur auf diesem Gerät. Die Datei <b>${SYNC_DATEI}</b> in iCloud Drive ist die Sicherung und der Weg zwischen iPad und iPhone: auf dem einen Gerät sichern, auf dem anderen laden.</div>${typeof googleVerbunden === 'function' && googleVerbunden() ? '<button class="btn" data-a="driveSicherungEin">Stattdessen automatisch in Google Drive sichern</button>' : ''}</div>`}
+    ${vSpeicherKarte()}
     <details class="card" style="margin-top:12px"><summary style="cursor:pointer;color:var(--red)"><b>Gefahrenzone</b></summary><p class="small">Löscht alle Daten auf diesem Gerät. Die Sicherungsdatei in iCloud bleibt erhalten.</p><button class="btn warn" data-a="allesLoeschen">Alle Daten auf diesem Gerät löschen</button></details>`;
 }
 let setT;
@@ -916,6 +918,35 @@ document.addEventListener('visibilitychange', () => {
   if(last && Date.now() - new Date(last).getTime() > 6 * 3600e3 && !ungesichert()) syncStart();
 });
 
+/* ---------- Dauerhafter Speicher ----------
+   Bittet den Browser, die Daten dieser App nicht automatisch aufzuräumen
+   (z. B. bei Speichermangel oder längerer Nichtnutzung). */
+const PERSIST = { status:'unbekannt', belegt:0, frei:0 };
+async function speicherPruefen(fragen){
+  const s = navigator.storage;
+  if(!s || !s.persisted){ PERSIST.status = 'nicht unterstützt'; return PERSIST; }
+  try {
+    let ok = await s.persisted();
+    if(!ok && fragen && s.persist) ok = await s.persist();
+    PERSIST.status = ok ? 'aktiv' : 'nicht gewährt';
+    if(s.estimate){ const e = await s.estimate(); PERSIST.belegt = e.usage || 0; PERSIST.frei = e.quota || 0; }
+  } catch(_){ PERSIST.status = 'nicht unterstützt'; }
+  return PERSIST;
+}
+const istHomeApp = () => (window.matchMedia && matchMedia('(display-mode: standalone)').matches) || navigator.standalone === true;
+const mb = n => n < 1048576 ? Math.max(1, Math.round(n / 1024)) + ' KB' : n < 1073741824 ? (n / 1048576).toFixed(1).replace('.', ',') + ' MB' : (n / 1073741824).toFixed(1).replace('.', ',') + ' GB';
+function vSpeicherKarte(){
+  const p = PERSIST, ok = p.status === 'aktiv';
+  return `<div class="card stack" style="margin-top:12px"><h2>Speicher auf diesem Gerät</h2>
+    <div class="row jb wrap"><span>Dauerhaft aufbewahren</span>${ok ? '<span class="tag">Aktiv</span>' : `<span class="tag offen">${esc(p.status === 'unbekannt' ? 'wird geprüft' : p.status === 'nicht gewährt' ? 'Nicht gewährt' : 'Nicht unterstützt')}</span>`}</div>
+    ${p.belegt ? `<div class="small mut">Belegt: ${mb(p.belegt)}${p.frei ? ' von ' + mb(p.frei) + ' verfügbar' : ''}</div>` : ''}
+    ${ok ? '<div class="note info small">Das Gerät räumt die Daten dieser App nicht automatisch auf. Löschen lassen sie sich nur hier in der App oder durch Entfernen der App vom Home-Bildschirm.</div>'
+      : `<div class="note warn small">Ohne diese Freigabe darf das Gerät die Daten bei Speichermangel oder längerer Nichtnutzung löschen. ${istHomeApp() ? 'Tippe auf „Erneut anfragen“. Wird es weiter nicht gewährt, entscheidet iOS selbst – die Sicherungsdatei schützt dich trotzdem.' : '<b>Tipp:</b> Öffne die App vom Home-Bildschirm (Safari › Teilen › Zum Home-Bildschirm). Dort gewährt iOS den dauerhaften Speicher am ehesten.'}</div>
+         <div><button class="btn" data-a="speicherAnfragen">Erneut anfragen</button></div>`}
+  </div>`;
+}
+A.speicherAnfragen = async () => { await speicherPruefen(true); toast(PERSIST.status === 'aktiv' ? 'Dauerhafter Speicher aktiv' : 'Vom Gerät nicht gewährt'); rerender(); };
+
 /* ---------- Dialog ---------- */
 function openModal({ title, body, foot }){ const m = $('#modal'); m.querySelector('.mh').textContent = title; m.querySelector('.mb').innerHTML = body; m.querySelector('.mf').innerHTML = foot || ''; m.classList.add('on'); }
 function closeModal(){ $('#modal').classList.remove('on'); }
@@ -945,6 +976,7 @@ document.addEventListener('focusout', ev => { const el = ev.target; if(el.datase
   render();
   if(typeof driveSicherungAktiv === 'function' && driveSicherungAktiv()) driveStart(); else if(gi !== 'zurueck') syncStart();
   if(typeof auftraegeStart === 'function') auftraegeStart();
+  speicherPruefen(true).then(() => { if(route().v === 'einst') rerender(); });
   if('serviceWorker' in navigator && location.protocol === 'https:') navigator.serviceWorker.register('sw.js').catch(() => {});
 })();
 </script>

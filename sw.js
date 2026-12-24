@@ -2,7 +2,7 @@
    Lädt die App beim Start aus dem Netz (damit Updates sofort ankommen) und
    fällt ohne Internet auf die zuletzt gespeicherte Version zurück.
    Die Kundendaten liegen NICHT hier, sondern in der Datenbank des Browsers (IndexedDB). */
-const CACHE = 'blumenabo-v3';
+const CACHE = 'blumenabo-v4';
 const DATEIEN = ['./', './index.html', './auftraege.js', './manifest.webmanifest', './lib/pdf-lib.min.js', './lib/jszip.min.js', './icons/logo.png', './icons/icon-192.png', './icons/icon-512.png', './icons/apple-touch-icon.png'];
 self.addEventListener('install', e => { e.waitUntil(caches.open(CACHE).then(c => c.addAll(DATEIEN)).then(() => self.skipWaiting())); });
 self.addEventListener('activate', e => { e.waitUntil(caches.keys().then(ks => Promise.all(ks.filter(k => k !== CACHE).map(k => caches.delete(k)))).then(() => self.clients.claim())); });
