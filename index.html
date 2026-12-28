@@ -155,6 +155,22 @@ th{font-size:12px;color:var(--mut);font-weight:600}
 .ktag.heute span{background:var(--rose);color:#fff;border-radius:999px;min-width:26px;line-height:26px;display:inline-block}
 .ktag i{font-style:normal;font-size:10px;line-height:1;color:var(--rose);font-weight:700}
 audio{display:block}
+.stempelfeld{display:grid;grid-template-columns:repeat(auto-fill,minmax(84px,1fr));gap:8px;margin-top:12px}
+.stempel{border:2px dashed var(--line2);background:#fff;border-radius:12px;min-height:70px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;cursor:pointer;font:700 17px/1.1 var(--head);color:var(--grn);-webkit-tap-highlight-color:transparent}
+.stempel small{font:500 11px/1.2 -apple-system,system-ui,sans-serif;color:var(--mut)}
+.stempel.naechster{border:2px solid var(--rose);background:var(--rosebg);color:var(--rose)}
+.stempel.naechster small{color:var(--rose);font-weight:700}
+.stempel:disabled{opacity:.55;cursor:default}
+.stempel.weg{border:2px solid var(--line);background:#F1EEE8;color:var(--mut);position:relative;overflow:hidden}
+.stempel.weg::after{content:'';position:absolute;left:-10%;right:-10%;top:50%;border-top:3px solid var(--rose);transform:rotate(-24deg);opacity:.85}
+.stempel.weg s{text-decoration:none}
+.ghbalken{height:10px;border-radius:999px;background:var(--line);overflow:hidden;margin:12px 0 6px}
+.ghbalken i{display:block;height:100%;background:var(--rose);border-radius:999px}
+.tag.fertig{background:#ECEAE5;color:var(--mut)}
+.tag.warn{background:var(--redbg);color:var(--red)}
+.tag.gh{background:var(--rosebg);color:var(--rose);margin-top:4px}
+.chip.sel{background:var(--grn);border-color:var(--grn);color:#fff}
+.hint.warnhint{color:var(--red);font-weight:600}
 .artrow+.artrow{margin-top:8px}
 </style>
 </head>
@@ -175,7 +191,7 @@ audio{display:block}
    Daten: nur im Browser (IndexedDB) + Sicherungsdatei Blumenabo_Daten.zip
    ===================================================================== */
 const SYNC_DATEI = 'Blumenabo_Daten.zip';
-const COLLS = ['kunden', 'artikel', 'einkaeufe', 'abrechnungen'];
+const COLLS = ['kunden', 'artikel', 'einkaeufe', 'abrechnungen', 'guthaben'];
 const MONATE = ['Januar','Februar','März','April','Mai','Juni','Juli','August','September','Oktober','November','Dezember'];
 const STANDARD_ARTIKEL = [
   { name:'Blumenstrauß', ust:7 }, { name:'Gesteck', ust:7 }, { name:'Topfpflanze', ust:7 }, { name:'Dekoartikel', ust:19 }
@@ -215,7 +231,7 @@ const logoHtml = () => `<img src="${LOGO_URL}" alt="Floralia – Blumen bewegen"
 const store = {
   db: null,
   open(){ return new Promise((res, rej) => {
-    const r = indexedDB.open('blumenabo', 1);
+    const r = indexedDB.open('blumenabo', 2);
     r.onupgradeneeded = () => { const db = r.result; for(const c of [...COLLS, 'settings', 'files']) if(!db.objectStoreNames.contains(c)) db.createObjectStore(c, { keyPath:'id' }); };
     r.onsuccess = () => { store.db = r.result; res(); }; r.onerror = () => rej(r.error);
   }); },
@@ -227,7 +243,7 @@ const store = {
   clear: () => Promise.all([...COLLS, 'settings', 'files'].map(c => store.req(c, 'readwrite', s => s.clear())))
 };
 
-let D = { kunden:[], artikel:[], einkaeufe:[], abrechnungen:[] };
+let D = { kunden:[], artikel:[], einkaeufe:[], abrechnungen:[], guthaben:[] };
 let SET = null;   // Einstellungen (werden mitgesichert)
 let SYNC = null;  // Stand der Sicherung (nur dieses Gerät)
 
@@ -363,6 +379,7 @@ function vErfassen(){
   const foto = E.fotoNeu ? `<img class="foto" id="fotoPrev" alt="Foto">` : (E.fotoId && !E.fotoWeg ? `<img class="foto" data-foto="${E.fotoId}" alt="Foto">` : '');
   return `<div class="top"><h1>${titel}</h1>${E.editId ? '<button class="btn" data-a="abbrechen">Abbrechen</button>' : ''}</div>
     <div class="kunde-sel"><div style="flex:1"><div class="small mut">Kunde</div><b>${esc(k ? k.name : '?')}</b></div><button class="btn sm" data-a="kundeWechseln">Ändern</button></div>
+    ${typeof vGuthabenErfassen === 'function' ? vGuthabenErfassen(E.kundeId) : ''}
     <div class="sec">Datum</div>
     <input type="date" value="${E.datum}" data-i="datum" style="max-width:220px">
     <div class="sec">Was wurde gekauft?</div>
@@ -491,7 +508,7 @@ function vKunden(){
   const q = norm(kSuche); const m = dieserMonat();
   const ks = [...D.kunden].sort(byName).filter(k => !q || norm(k.name).includes(q));
   const aktiv = ks.filter(k => k.aktiv !== false), arch = ks.filter(k => k.aktiv === false);
-  const li = k => { const s = steuer(einkaeufeVon(k.id, m)).gesamt; return `<div class="li" data-a="oeffneKunde" data-id="${k.id}"><div class="m"><div class="t">${esc(k.name)}</div><div class="s">${k.notiz ? esc(k.notiz) : '&nbsp;'}</div></div><div class="r"><div class="num"><b>${s ? eur(s) : '–'}</b></div><div class="s small mut">${MONATE[+m.slice(5) - 1]}</div></div></div>`; };
+  const li = k => { const s = steuer(einkaeufeVon(k.id, m)).gesamt; return `<div class="li" data-a="oeffneKunde" data-id="${k.id}"><div class="m"><div class="t">${esc(k.name)}</div><div class="s">${k.notiz ? esc(k.notiz) : '&nbsp;'}</div>${typeof guthabenKurz === 'function' ? guthabenKurz(k.id) : ''}</div><div class="r"><div class="num"><b>${s ? eur(s) : '–'}</b></div><div class="s small mut">${MONATE[+m.slice(5) - 1]}</div></div></div>`; };
   return `<div class="top"><h1>Kunden</h1><button class="btn pri" data-a="neuerKunde">+ Neuer Kunde</button></div>
     ${D.kunden.length > 8 ? `<input type="search" placeholder="Suchen …" data-i="kSuche" value="${esc(kSuche)}" style="margin-bottom:12px">` : ''}
     <div id="klist">${aktiv.length ? `<div class="list">${aktiv.map(li).join('')}</div>` : `<div class="card empty">${q ? 'Kein Kunde gefunden.' : 'Noch keine Kunden. Lege den ersten Abo-Kunden an.'}</div>`}
@@ -505,20 +522,21 @@ function vKunde(id){
   const monate = [...new Set(es.map(e => e.datum.slice(0, 7)))].sort().reverse();
   const artStat = {}; for(const e of es) for(const p of e.pos){ const v = vorschlag(id, p.artikel); artStat[p.artikel] = v; }
   return `<div class="top"><div><a href="#kunden" class="ghost" style="padding-left:0;text-decoration:none">‹ Kunden</a><h1>${esc(k.name)}</h1>${k.notiz ? `<div class="mut">${esc(k.notiz)}</div>` : ''}</div>
-    <div class="row wrap"><button class="btn" data-a="kundeBearbeiten" data-id="${k.id}">Bearbeiten</button><button class="btn pri" data-a="erfassenFuer" data-id="${k.id}">+ Einkauf</button></div></div>
+    <div class="row wrap"><button class="btn" data-a="kundeBearbeiten" data-id="${k.id}">Bearbeiten</button><button class="btn" data-a="ghNeu" data-kid="${k.id}">+ Geschenk-Guthaben</button><button class="btn pri" data-a="erfassenFuer" data-id="${k.id}">+ Einkauf</button></div></div>
+    ${typeof vGuthabenKunde === 'function' ? vGuthabenKunde(id) : ''}
     ${Object.keys(artStat).length ? `<div class="card"><h3 style="margin-bottom:8px">Übliche Beträge</h3>${Object.entries(artStat).map(([a, v]) => `<div class="row jb small" style="padding:4px 0"><span>${esc(a)}</span><span>${v && v.gleich ? `<span class="tag">immer ${eur(v.preis)}</span>` : `<span class="mut">wechselnd, zuletzt ${eur(v.preis)}</span>`}</span></div>`).join('')}<div class="hint">Gleiche Beträge werden beim Erfassen automatisch vorgeschlagen.</div></div>` : ''}
-    ${monate.length ? monate.map(m => { const em = einkaeufeVon(id, m); const s = steuer(em); return `<div class="sec">${monatName(m)} · ${eur(s.gesamt)}</div><div class="list">${em.map(einkaufLi).join('')}</div>`; }).join('') : `<div class="card empty" style="margin-top:12px">Noch keine Einkäufe.</div>`}`;
+    ${monate.length ? monate.map(m => { const em = einkaeufeVon(id, m); const s = steuer(em); return `<div class="sec">${monatName(m)} · ${eur(s.gesamt)}</div><div class="list">${em.map(einkaufLi).join('')}</div>`; }).join('') : `<div class="card empty" style="margin-top:12px">Noch keine Abo-Einkäufe.</div>`}`;
 }
 A.erfassenFuer = el => { resetE(el.dataset.id); location.hash = 'erfassen'; if(route().v === 'erfassen') render(); };
 A.neuerKunde = () => kundeDialog(null);
 A.kundeBearbeiten = el => kundeDialog(kunde(el.dataset.id));
 function kundeDialog(k){
-  const anz = k ? D.einkaeufe.filter(e => e.kundeId === k.id).length : 0;
+  const anz = k ? D.einkaeufe.filter(e => e.kundeId === k.id).length + D.guthaben.filter(g => g.kundeId === k.id).length : 0;
   openModal({ title: k ? 'Kunde bearbeiten' : 'Neuer Kunde',
     body:`<div class="stack"><div><label class="lbl" for="kName">Name</label><input id="kName" value="${esc(k ? k.name : '')}" placeholder="z. B. Praxis Dr. Müller" autocomplete="off"></div>
       <div><label class="lbl" for="kNotiz">Notiz <span class="mut" style="font-weight:400">(optional)</span></label><input id="kNotiz" value="${esc(k ? k.notiz || '' : '')}" placeholder="z. B. jeden Freitag 2 Sträuße"></div>
       ${k ? `<label class="check"><input type="checkbox" id="kAktiv" ${k.aktiv !== false ? 'checked' : ''}> Aktiv (bei „Erfassen“ anzeigen)</label>` : ''}
-      ${k ? (anz ? `<div class="small mut">Der Kunde hat ${anz} Einkäufe und kann deshalb nicht gelöscht werden. Nimm stattdessen den Haken bei „Aktiv“ heraus.</div>` : `<button class="btn warn sm" data-a="kundeLoeschen" data-id="${k.id}">Kunde löschen</button>`) : ''}</div>`,
+      ${k ? (anz ? `<div class="small mut">Der Kunde hat ${anz} Einkäufe bzw. Guthaben und kann deshalb nicht gelöscht werden. Nimm stattdessen den Haken bei „Aktiv“ heraus.</div>` : `<button class="btn warn sm" data-a="kundeLoeschen" data-id="${k.id}">Kunde löschen</button>`) : ''}</div>`,
     foot:`<button class="btn" data-a="closeModal">Abbrechen</button><button class="btn pri" data-a="kundeSpeichern" data-id="${k ? k.id : ''}">Speichern</button>` });
   setTimeout(() => $('#kName')?.focus(), 50);
 }
@@ -544,14 +562,16 @@ function vMonat(){
   const ges = steuer(es);
   const abr = kid => D.abrechnungen.find(a => a.id === kid + '_' + MON);
   const offen = kids.filter(k => !abr(k.id)?.erledigt).length;
+  const ghN = typeof ghAnzahlMonat === 'function' ? ghAnzahlMonat(MON) : 0;
   return `<div class="top"><div class="mbar"><button class="btn sm" data-a="monat" data-d="-1" aria-label="Vormonat">‹</button><b>${monatName(MON)}</b><button class="btn sm" data-a="monat" data-d="1" aria-label="Folgemonat">›</button></div>
-    ${es.length ? `<div class="row wrap"><button class="btn" data-a="exportGesamt" data-f="pdf">Gesamtliste PDF</button><button class="btn" data-a="exportGesamt" data-f="xlsx">Gesamtliste Excel</button></div>` : ''}</div>
+    ${es.length || ghN ? `<div class="row wrap"><button class="btn" data-a="exportGesamt" data-f="pdf">Gesamtliste PDF</button><button class="btn" data-a="exportGesamt" data-f="xlsx">Gesamtliste Excel</button></div>` : ''}</div>
     ${es.length ? `<div class="kpis"><div class="card kpi"><div class="v num">${eur(ges.gesamt)}</div><div class="l">Gesamt brutto</div></div>
       <div class="card kpi"><div class="v num">${eur(ges.g[7].brutto)}</div><div class="l">davon 7 % (USt ${eur(ges.g[7].ust)})</div></div>
       <div class="card kpi"><div class="v num">${eur(ges.g[19].brutto)}</div><div class="l">davon 19 % (USt ${eur(ges.g[19].ust)})</div></div>
       <div class="card kpi"><div class="v">${kids.length - offen} / ${kids.length}</div><div class="l">Rechnungen geschrieben</div></div></div>
       <div class="stack" style="margin-top:14px">${kids.map(k => kundeMonatCard(k, abr(k.id))).join('')}</div>`
-    : `<div class="card empty">Im ${monatName(MON)} wurde noch nichts erfasst.</div>`}`;
+    : `<div class="card empty">Im ${monatName(MON)} wurden keine Abo-Einkäufe erfasst.</div>`}
+    ${typeof vGuthabenMonat === 'function' ? vGuthabenMonat(MON) : ''}`;
 }
 function kundeMonatCard(k, a){
   const es = einkaeufeVon(k.id, MON); const s = steuer(es);
@@ -694,6 +714,7 @@ async function pdfKunde(kid, m){
   const k = kunde(kid), es = einkaeufeVon(kid, m);
   const P = await pdfDoc(k.name, 'Abo-Einkäufe ' + monatName(m));
   pdfTabelle(P, zeilen(es), false); pdfSteuer(P, steuer(es));
+  if(typeof guthabenPdf === 'function') guthabenPdf(P, m, kid);
   return new Blob([await P.doc.save()], { type:'application/pdf' });
 }
 async function pdfGesamt(m){
@@ -702,7 +723,7 @@ async function pdfGesamt(m){
   const P = await pdfDoc('Gesamtliste ' + monatName(m), ks.length + ' Kunden · ' + es.length + ' Einkäufe');
   const { L, R } = P; const c = [L, R - 250, R - 170, R - 90, R];
   const kopf = () => { P.text('Kunde', c[0], 8.5, true); P.rtext('Einkäufe', c[1] + 40, 8.5, true); P.rtext('Brutto 7 %', c[2] + 40, 8.5, true); P.rtext('Brutto 19 %', c[3] + 40, 8.5, true); P.rtext('Gesamt', c[4], 8.5, true); P.text('Rechnung', c[0] + 170, 8.5, true); P.y -= 6; P.linie(.8, .55); P.y -= 13; };
-  kopf();
+  if(ks.length) kopf();
   for(const k of ks){
     if(P.platz(16)) kopf();
     const ek = einkaeufeVon(k.id, m), s = steuer(ek), erl = D.abrechnungen.find(a => a.id === k.id + '_' + m)?.erledigt;
@@ -710,13 +731,14 @@ async function pdfGesamt(m){
     P.rtext(String(ek.length), c[1] + 40, 9.5); P.rtext(eur(s.g[7].brutto), c[2] + 40, 9.5); P.rtext(eur(s.g[19].brutto), c[3] + 40, 9.5); P.rtext(eur(s.gesamt), c[4], 9.5, true);
     P.y -= 5; P.linie(.4, .88); P.y -= 12;
   }
-  pdfSteuer(P, steuer(es), 'Summe aller Kunden');
+  if(ks.length) pdfSteuer(P, steuer(es), 'Summe aller Kunden');
   for(const k of ks){
     const ek = einkaeufeVon(k.id, m);
     if(P.platz(90)) {} else P.y -= 10;
     P.text(k.name, L, 13, true); P.y -= 20;
     pdfTabelle(P, zeilen(ek), false); pdfSteuer(P, steuer(ek), 'Summe ' + k.name);
   }
+  if(typeof guthabenPdf === 'function') guthabenPdf(P, m);
   return new Blob([await P.doc.save()], { type:'application/pdf' });
 }
 
@@ -774,7 +796,7 @@ function blattEinkaeufe(name, es, mitKunde, titel){
 }
 async function xlsxKunde(kid, m){
   const k = kunde(kid);
-  return xlsx([blattEinkaeufe(k.name, einkaeufeVon(kid, m), false, k.name + ' – ' + monatName(m))]);
+  return xlsx([blattEinkaeufe(k.name, einkaeufeVon(kid, m), false, k.name + ' – ' + monatName(m)), ...(typeof guthabenBlaetter === 'function' ? guthabenBlaetter(m, kid) : [])]);
 }
 async function xlsxGesamt(m){
   const es = D.einkaeufe.filter(e => e.datum.startsWith(m)).sort((a, b) => a.datum.localeCompare(b.datum));
@@ -784,7 +806,7 @@ async function xlsxGesamt(m){
     rows.push([k.name, ek.length, { v:e2(s.g[7].brutto), s:S.eur }, { v:e2(s.g[19].brutto), s:S.eur }, { f:`C${r}+D${r}`, v:e2(s.gesamt), s:S.eurF }, { v:e2(s.g[7].netto), s:S.eur }, { v:e2(s.g[7].ust), s:S.eur }, { v:e2(s.g[19].netto), s:S.eur }, { v:e2(s.g[19].ust), s:S.eur }, erl ? 'ja' : 'nein']); }
   const a = 5, b = rows.length, s = steuer(es);
   if(b >= a) rows.push([{ v:'Summe', s:S.fett }, { f:`SUM(B${a}:B${b})`, v:es.length, s:S.fett }, ...[['C', s.g[7].brutto], ['D', s.g[19].brutto], ['E', s.gesamt], ['F', s.g[7].netto], ['G', s.g[7].ust], ['H', s.g[19].netto], ['I', s.g[19].ust]].map(([c, v]) => ({ f:`SUM(${c}${a}:${c}${b})`, v:e2(v), s:S.eurF }))]);
-  return xlsx([{ name:'Übersicht', rows, cols:[28, 10, 13, 13, 15, 13, 11, 13, 11, 20], freeze:4 }, blattEinkaeufe('Einkäufe', es, true, 'Alle Einkäufe ' + monatName(m))]);
+  return xlsx([{ name:'Übersicht', rows, cols:[28, 10, 13, 13, 15, 13, 11, 13, 11, 20], freeze:4 }, blattEinkaeufe('Einkäufe', es, true, 'Alle Einkäufe ' + monatName(m)), ...(typeof guthabenBlaetter === 'function' ? guthabenBlaetter(m) : [])]);
 }
 
 /* ---- Datei bereitstellen (Teilen-Menü oder Download) ---- */
@@ -980,6 +1002,7 @@ document.addEventListener('focusout', ev => { const el = ev.target; if(el.datase
   if('serviceWorker' in navigator && location.protocol === 'https:') navigator.serviceWorker.register('sw.js').catch(() => {});
 })();
 </script>
+<script src="guthaben.js"></script>
 <script src="auftraege.js"></script>
 </body>
 </html>

@@ -13,6 +13,12 @@ Die Rechnung selbst wird weiterhin im Buchhaltungsprogramm geschrieben.
 - **Export** pro Kunde und als Gesamtliste, jeweils als **PDF** und **Excel (.xlsx)**
 - **Logo:** Floralia-Logo in App, PDFs und App-Symbol; in den Einstellungen austauschbar
 
+## Geschenk-Guthaben
+- Pro Kunde ein oder mehrere Guthaben: **feste Einheiten** (z. B. 3 × 15 €, wie eine Stempelkarte) oder **Betrag** (z. B. 50 €)
+- Beim Besuch eine Einheit abstreichen bzw. den Betrag abziehen, mit Artikel, USt-Satz und Datum; rückgängig machen möglich
+- Hinweis, wenn ein Guthaben aufgebraucht oder überschritten ist; der Betrag darüber wird getrennt ausgewiesen
+- Guthaben sind bereits bezahlt: Sie erscheinen in Monatsübersicht und Exporten in einem eigenen Abschnitt, nicht in der Monatsrechnung
+
 ## Aufträge aus WhatsApp (Google)
 - WhatsApp-Sprachnachricht oder Foto eines Zettels per Teilen in den Drive-Ordner **„Floralia Eingang“** legen
 - Die App holt neue Dateien ab, **Gemini** schreibt sie ab und liest Ort, Datum, Zweck, Kunde und weitere Punkte heraus
@@ -38,6 +44,7 @@ Beim Öffnen fragt die App, ob der letzte Datenstand geladen werden soll; vor de
 
 ## Aufbau
 - `index.html` – Abo-Erfassung, Kunden, Monatsübersicht, Export
+- `guthaben.js` – Geschenk-Guthaben (Stempelkarte und Betrag)
 - `auftraege.js` – Google-Anmeldung, Aufträge, Drive-Sicherung
 - `lib/` – pdf-lib und JSZip (MIT-Lizenz)
 - `sw.js` – Offline-Start
