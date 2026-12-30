@@ -260,6 +260,11 @@ async function save(c, o){
   const i = D[c].findIndex(x => x.id === o.id); if(i >= 0) D[c][i] = o; else D[c].push(o);
   await store.put(c, o); await touch();
 }
+async function saveViele(c, liste){
+  const t = nowIso();
+  for(const o of liste){ o.updatedAt = t; const i = D[c].findIndex(x => x.id === o.id); if(i >= 0) D[c][i] = o; else D[c].push(o); await store.put(c, o); }
+  await touch();
+}
 async function remove(c, id){ D[c] = D[c].filter(x => x.id !== id); await store.del(c, id); await touch(); }
 async function saveSettings(){ SET.updatedAt = nowIso(); await store.put('settings', SET); await touch(); }
 const ungesichert = () => SYNC ? (SYNC.aenderungen || 0) : 0;
@@ -285,6 +290,22 @@ async function verkleinern(file){
 const kunde = id => D.kunden.find(k => k.id === id);
 const posBetrag = p => Math.round((p.preis || 0) * (p.menge || 0));
 const einkaufSumme = e => e.pos.reduce((s, p) => s + posBetrag(p), 0);
+/* Zahlungen: jeder Einkauf trägt „bezahlt“ (Datum) und „zahlart“, sobald der Kunde bezahlt hat */
+const summeVon = es => es.reduce((s, e) => s + einkaufSumme(e), 0);
+const offenVon = (kid, monat) => summeVon(einkaeufeVon(kid, monat).filter(e => !e.bezahlt));
+const bezahltVon = (kid, monat) => summeVon(einkaeufeVon(kid, monat).filter(e => e.bezahlt));
+function zahlStatus(kid, m){
+  const es = einkaeufeVon(kid, m); if(!es.length) return null;
+  const offen = es.filter(e => !e.bezahlt);
+  if(!offen.length){ const l = es.map(e => e.bezahlt).sort().pop(); return { st:'bezahlt', am:l, art:es.find(e => e.bezahlt === l)?.zahlart || '' }; }
+  return { st: offen.length === es.length ? 'offen' : 'teil', offen:summeVon(offen) };
+}
+function zahlTag(kid, m){
+  const z = zahlStatus(kid, m); if(!z) return '';
+  if(z.st === 'bezahlt') return `<span class="tag">✓ bezahlt ${fmtD(z.am).slice(0, 6)}</span>`;
+  return z.st === 'teil' ? `<span class="tag offen">${eur(z.offen)} offen</span>` : '<span class="tag offen">offen</span>';
+}
+const ZAHLARTEN = ['Überweisung', 'Bar', 'Karte'];
 const einkaeufeVon = (kid, monat) => D.einkaeufe.filter(e => e.kundeId === kid && (!monat || e.datum.startsWith(monat))).sort((a, b) => a.datum.localeCompare(b.datum) || (a.createdAt || '').localeCompare(b.createdAt || ''));
 function steuer(einkaeufe){
   const g = { 7:{ brutto:0 }, 19:{ brutto:0 } };
@@ -430,7 +451,7 @@ function einkaufLi(e){
   const k = kunde(e.kundeId);
   return `<div class="li" data-a="bearbeiten" data-id="${e.id}">${e.fotoId ? `<img class="thumb" data-foto="${e.fotoId}" alt="">` : ''}
     <div class="m"><div class="t">${esc(k ? k.name : '?')}</div><div class="s">${fmtD(e.datum)} · ${esc(e.pos.map(p => (p.menge > 1 ? p.menge + '× ' : '') + p.artikel).join(', '))}${e.notiz ? ' · ' + esc(e.notiz) : ''}</div></div>
-    <div class="num"><b>${eur(einkaufSumme(e))}</b></div></div>`;
+    <div class="r"><div class="num"><b>${eur(einkaufSumme(e))}</b></div>${e.bezahlt ? '<div class="small" style="color:var(--grn);font-weight:600">✓ bezahlt</div>' : ''}</div></div>`;
 }
 
 const A = {}; const I = {};
@@ -508,8 +529,12 @@ function vKunden(){
   const q = norm(kSuche); const m = dieserMonat();
   const ks = [...D.kunden].sort(byName).filter(k => !q || norm(k.name).includes(q));
   const aktiv = ks.filter(k => k.aktiv !== false), arch = ks.filter(k => k.aktiv === false);
-  const li = k => { const s = steuer(einkaeufeVon(k.id, m)).gesamt; return `<div class="li" data-a="oeffneKunde" data-id="${k.id}"><div class="m"><div class="t">${esc(k.name)}</div><div class="s">${k.notiz ? esc(k.notiz) : '&nbsp;'}</div>${typeof guthabenKurz === 'function' ? guthabenKurz(k.id) : ''}</div><div class="r"><div class="num"><b>${s ? eur(s) : '–'}</b></div><div class="s small mut">${MONATE[+m.slice(5) - 1]}</div></div></div>`; };
+  const li = k => { const of = offenVon(k.id), bz = bezahltVon(k.id); const hat = of || bz;
+    return `<div class="li" data-a="oeffneKunde" data-id="${k.id}"><div class="m"><div class="t">${esc(k.name)}</div><div class="s">${k.notiz ? esc(k.notiz) : '&nbsp;'}</div>${typeof guthabenKurz === 'function' ? guthabenKurz(k.id) : ''}</div>
+      <div class="r">${hat ? `<div class="num" style="${of ? 'color:var(--amber)' : 'color:var(--grn)'}"><b>${eur(of)}</b></div><div class="s small mut">offen</div>${bz ? `<div class="small mut num">${eur(bz)} bezahlt</div>` : ''}` : '<div class="mut">–</div>'}</div></div>`; };
+  const gesOffen = D.kunden.reduce((s2, k) => s2 + offenVon(k.id), 0);
   return `<div class="top"><h1>Kunden</h1><button class="btn pri" data-a="neuerKunde">+ Neuer Kunde</button></div>
+    ${gesOffen ? `<div class="note warn small row jb" style="margin-bottom:12px"><span>Offen bei allen Kunden</span><b class="num">${eur(gesOffen)}</b></div>` : ''}
     ${D.kunden.length > 8 ? `<input type="search" placeholder="Suchen …" data-i="kSuche" value="${esc(kSuche)}" style="margin-bottom:12px">` : ''}
     <div id="klist">${aktiv.length ? `<div class="list">${aktiv.map(li).join('')}</div>` : `<div class="card empty">${q ? 'Kein Kunde gefunden.' : 'Noch keine Kunden. Lege den ersten Abo-Kunden an.'}</div>`}
     ${arch.length ? `<div class="sec">Archiviert</div><div class="list">${arch.map(li).join('')}</div>` : ''}</div>`;
@@ -523,9 +548,13 @@ function vKunde(id){
   const artStat = {}; for(const e of es) for(const p of e.pos){ const v = vorschlag(id, p.artikel); artStat[p.artikel] = v; }
   return `<div class="top"><div><a href="#kunden" class="ghost" style="padding-left:0;text-decoration:none">‹ Kunden</a><h1>${esc(k.name)}</h1>${k.notiz ? `<div class="mut">${esc(k.notiz)}</div>` : ''}</div>
     <div class="row wrap"><button class="btn" data-a="kundeBearbeiten" data-id="${k.id}">Bearbeiten</button><button class="btn" data-a="ghNeu" data-kid="${k.id}">+ Geschenk-Guthaben</button><button class="btn pri" data-a="erfassenFuer" data-id="${k.id}">+ Einkauf</button></div></div>
+    ${es.length ? `<div class="kpis" style="margin-bottom:12px"><div class="card kpi"><div class="v num" style="color:${offenVon(id) ? 'var(--amber)' : 'var(--grn)'}">${eur(offenVon(id))}</div><div class="l">offen</div>
+        ${offenVon(id) ? `<button class="btn rose sm" data-a="bezahltDialog" data-kid="${id}" style="margin-top:8px">Als bezahlt markieren</button>` : '<div class="small" style="color:var(--grn);font-weight:600;margin-top:6px">✓ alles bezahlt</div>'}</div>
+      <div class="card kpi"><div class="v num">${eur(bezahltVon(id))}</div><div class="l">bezahlt</div></div>
+      <div class="card kpi"><div class="v num">${eur(summeVon(es))}</div><div class="l">insgesamt bestellt (${es.length} ${es.length === 1 ? 'Einkauf' : 'Einkäufe'})</div></div></div>` : ''}
     ${typeof vGuthabenKunde === 'function' ? vGuthabenKunde(id) : ''}
     ${Object.keys(artStat).length ? `<div class="card"><h3 style="margin-bottom:8px">Übliche Beträge</h3>${Object.entries(artStat).map(([a, v]) => `<div class="row jb small" style="padding:4px 0"><span>${esc(a)}</span><span>${v && v.gleich ? `<span class="tag">immer ${eur(v.preis)}</span>` : `<span class="mut">wechselnd, zuletzt ${eur(v.preis)}</span>`}</span></div>`).join('')}<div class="hint">Gleiche Beträge werden beim Erfassen automatisch vorgeschlagen.</div></div>` : ''}
-    ${monate.length ? monate.map(m => { const em = einkaeufeVon(id, m); const s = steuer(em); return `<div class="sec">${monatName(m)} · ${eur(s.gesamt)}</div><div class="list">${em.map(einkaufLi).join('')}</div>`; }).join('') : `<div class="card empty" style="margin-top:12px">Noch keine Abo-Einkäufe.</div>`}`;
+    ${monate.length ? monate.map(m => { const em = einkaeufeVon(id, m); const s = steuer(em); const z = zahlStatus(id, m); return `<div class="row jb wrap" style="margin:20px 0 8px;gap:6px"><span class="sec" style="margin:0">${monatName(m)} · ${eur(s.gesamt)}</span><span class="row" style="gap:6px">${zahlTag(id, m)}${z.st === 'bezahlt' ? `<button class="ghost small" data-a="bezahltZurueck" data-kid="${id}" data-m="${m}">zurücknehmen</button>` : `<button class="ghost small" data-a="bezahltDialog" data-kid="${id}" data-m="${m}">bezahlt?</button>`}</span></div><div class="list">${em.map(einkaufLi).join('')}</div>`; }).join('') : `<div class="card empty" style="margin-top:12px">Noch keine Abo-Einkäufe.</div>`}`;
 }
 A.erfassenFuer = el => { resetE(el.dataset.id); location.hash = 'erfassen'; if(route().v === 'erfassen') render(); };
 A.neuerKunde = () => kundeDialog(null);
@@ -568,7 +597,8 @@ function vMonat(){
     ${es.length ? `<div class="kpis"><div class="card kpi"><div class="v num">${eur(ges.gesamt)}</div><div class="l">Gesamt brutto</div></div>
       <div class="card kpi"><div class="v num">${eur(ges.g[7].brutto)}</div><div class="l">davon 7 % (USt ${eur(ges.g[7].ust)})</div></div>
       <div class="card kpi"><div class="v num">${eur(ges.g[19].brutto)}</div><div class="l">davon 19 % (USt ${eur(ges.g[19].ust)})</div></div>
-      <div class="card kpi"><div class="v">${kids.length - offen} / ${kids.length}</div><div class="l">Rechnungen geschrieben</div></div></div>
+      <div class="card kpi"><div class="v">${kids.length - offen} / ${kids.length}</div><div class="l">Rechnungen geschrieben</div></div>
+      <div class="card kpi"><div class="v">${kids.filter(k => zahlStatus(k.id, MON)?.st === 'bezahlt').length} / ${kids.length}</div><div class="l">bezahlt${kids.reduce((x, k) => x + offenVon(k.id, MON), 0) ? ' · offen ' + eur(kids.reduce((x, k) => x + offenVon(k.id, MON), 0)) : ''}</div></div></div>
       <div class="stack" style="margin-top:14px">${kids.map(k => kundeMonatCard(k, abr(k.id))).join('')}</div>`
     : `<div class="card empty">Im ${monatName(MON)} wurden keine Abo-Einkäufe erfasst.</div>`}
     ${typeof vGuthabenMonat === 'function' ? vGuthabenMonat(MON) : ''}`;
@@ -576,7 +606,8 @@ function vMonat(){
 function kundeMonatCard(k, a){
   const es = einkaeufeVon(k.id, MON); const s = steuer(es);
   return `<div class="card kc"><div class="head"><div><h2>${esc(k.name)}</h2><div class="small mut">${es.length} ${es.length === 1 ? 'Einkauf' : 'Einkäufe'} · 7 %: ${eur(s.g[7].brutto)} · 19 %: ${eur(s.g[19].brutto)}</div></div><div class="tot num">${eur(s.gesamt)}</div></div>
-    <div class="row wrap jb" style="margin-top:8px"><label class="check"><input type="checkbox" data-i="erledigt" data-id="${k.id}" ${a?.erledigt ? 'checked' : ''}> Rechnung geschrieben</label>
+    <div class="row wrap jb" style="margin-top:8px"><div class="row wrap" style="gap:4px 14px"><label class="check"><input type="checkbox" data-i="erledigt" data-id="${k.id}" ${a?.erledigt ? 'checked' : ''}> Rechnung geschrieben</label>
+      ${zahlStatus(k.id, MON)?.st === 'bezahlt' ? `<span class="row" style="gap:4px">${zahlTag(k.id, MON)}<button class="ghost small" data-a="bezahltZurueck" data-kid="${k.id}" data-m="${MON}">zurücknehmen</button></span>` : `<button class="btn sm rose" data-a="bezahltDialog" data-kid="${k.id}" data-m="${MON}">Bezahlt ✓</button>`}</div>
       <div class="row"><button class="btn sm" data-a="exportKunde" data-id="${k.id}" data-f="pdf">PDF</button><button class="btn sm" data-a="exportKunde" data-id="${k.id}" data-f="xlsx">Excel</button></div></div>
     <details><summary>Einzelne Einkäufe anzeigen</summary>
       <table><thead><tr><th>Datum</th><th>Artikel</th><th class="r">USt</th><th class="r">Betrag</th></tr></thead><tbody>
@@ -584,6 +615,43 @@ function kundeMonatCard(k, a){
       </tbody></table></details></div>`;
 }
 A.monat = el => { MON = monatPlus(MON, +el.dataset.d); rerender(); };
+
+/* ---------- Zahlung erfassen: auf alle offenen Einkäufe der gewählten Monate vererben ---------- */
+let ZD = null;
+A.bezahltDialog = el => {
+  const kid = el.dataset.kid, k = kunde(kid);
+  const monate = [...new Set(einkaeufeVon(kid).filter(e => !e.bezahlt).map(e => e.datum.slice(0, 7)))].sort();
+  if(!monate.length) return toast('Nichts offen');
+  ZD = { kid, art:ZAHLARTEN[0] };
+  const vor = el.dataset.m;
+  openModal({ title:'Zahlung von ' + k.name, body:`<div class="stack">
+      <div><span class="lbl">Welche Monate sind bezahlt?</span><div class="list" style="box-shadow:none;border:1px solid var(--line)">${monate.map(m => `<label class="li" style="cursor:pointer"><input type="checkbox" class="zdM" value="${m}" ${!vor || vor === m ? 'checked' : ''}><div class="m"><div class="t">${monatName(m)}</div><div class="s">${einkaeufeVon(kid, m).filter(e => !e.bezahlt).length} offene Einkäufe</div></div><b class="num">${eur(offenVon(kid, m))}</b></label>`).join('')}</div></div>
+      <div class="row wrap" style="gap:10px;align-items:flex-end"><div><label class="lbl" for="zdDatum">Bezahlt am</label><input id="zdDatum" type="date" value="${heute()}" style="width:170px"></div>
+        <div><span class="lbl">Zahlart</span><div class="seg" id="zdArt">${ZAHLARTEN.map((z, i) => `<button class="${i ? '' : 'on'}" data-a="zdArt" data-v="${z}">${z}</button>`).join('')}</div></div></div>
+      <div class="row jb" style="font:700 22px var(--head);color:var(--grn)"><span>Summe</span><span id="zdSumme" class="num"></span></div></div>`,
+    foot:`<button class="btn" data-a="closeModal">Abbrechen</button><button class="btn pri" data-a="bezahltSpeichern">Als bezahlt markieren</button>` });
+  zdSumme();
+};
+function zdSumme(){ const ms = [...document.querySelectorAll('.zdM:checked')].map(x => x.value); const el = $('#zdSumme'); if(el) el.textContent = eur(ms.reduce((s, m) => s + offenVon(ZD.kid, m), 0)); }
+document.addEventListener('change', ev => { if(ev.target.classList && ev.target.classList.contains('zdM')) zdSumme(); });
+A.zdArt = el => { ZD.art = el.dataset.v; document.querySelectorAll('#zdArt button').forEach(b => b.classList.toggle('on', b === el)); };
+A.bezahltSpeichern = async () => {
+  const ms = [...document.querySelectorAll('.zdM:checked')].map(x => x.value); if(!ms.length) return alert('Bitte mindestens einen Monat wählen.');
+  const datum = $('#zdDatum').value || heute();
+  const liste = D.einkaeufe.filter(e => e.kundeId === ZD.kid && !e.bezahlt && ms.includes(e.datum.slice(0, 7))).map(e => ({ ...e, bezahlt:datum, zahlart:ZD.art }));
+  const summe = summeVon(liste);
+  await saveViele('einkaeufe', liste);
+  /* Wer bezahlt hat, hat eine Rechnung bekommen: Haken „Rechnung geschrieben“ mitsetzen */
+  const abr = ms.map(m => { const id = ZD.kid + '_' + m, a = D.abrechnungen.find(x => x.id === id); return a && a.erledigt ? null : { ...(a || { id, kundeId:ZD.kid, monat:m }), erledigt:true, am:nowIso() }; }).filter(Boolean);
+  if(abr.length) await saveViele('abrechnungen', abr);
+  closeModal(); toast(eur(summe) + ' als bezahlt markiert'); rerender();
+};
+A.bezahltZurueck = async el => {
+  const kid = el.dataset.kid, m = el.dataset.m;
+  if(!confirm('Zahlung für ' + monatName(m) + ' zurücknehmen? Die Einkäufe gelten dann wieder als offen.')) return;
+  const liste = einkaeufeVon(kid, m).filter(e => e.bezahlt).map(e => { const o = { ...e }; delete o.bezahlt; delete o.zahlart; return o; });
+  await saveViele('einkaeufe', liste); toast('Zurückgenommen'); rerender();
+};
 I.erledigt = async el => { const id = el.dataset.id + '_' + MON; await save('abrechnungen', { ...(D.abrechnungen.find(a => a.id === id) || { id, kundeId:el.dataset.id, monat:MON }), erledigt:el.checked, am: el.checked ? nowIso() : null }); rerender(); };
 
 /* =====================================================================
@@ -722,12 +790,13 @@ async function pdfGesamt(m){
   const ks = [...new Set(es.map(e => e.kundeId))].map(kunde).filter(Boolean).sort(byName);
   const P = await pdfDoc('Gesamtliste ' + monatName(m), ks.length + ' Kunden · ' + es.length + ' Einkäufe');
   const { L, R } = P; const c = [L, R - 250, R - 170, R - 90, R];
-  const kopf = () => { P.text('Kunde', c[0], 8.5, true); P.rtext('Einkäufe', c[1] + 40, 8.5, true); P.rtext('Brutto 7 %', c[2] + 40, 8.5, true); P.rtext('Brutto 19 %', c[3] + 40, 8.5, true); P.rtext('Gesamt', c[4], 8.5, true); P.text('Rechnung', c[0] + 170, 8.5, true); P.y -= 6; P.linie(.8, .55); P.y -= 13; };
+  const kopf = () => { P.text('Kunde', c[0], 8.5, true); P.rtext('Einkäufe', c[1] + 40, 8.5, true); P.rtext('Brutto 7 %', c[2] + 40, 8.5, true); P.rtext('Brutto 19 %', c[3] + 40, 8.5, true); P.rtext('Gesamt', c[4], 8.5, true); P.text('Status', c[0] + 170, 8.5, true); P.y -= 6; P.linie(.8, .55); P.y -= 13; };
   if(ks.length) kopf();
   for(const k of ks){
     if(P.platz(16)) kopf();
     const ek = einkaeufeVon(k.id, m), s = steuer(ek), erl = D.abrechnungen.find(a => a.id === k.id + '_' + m)?.erledigt;
-    P.text(k.name, c[0], 9.5, false, null, 160); P.text(erl ? 'geschrieben' : 'offen', c[0] + 170, 8.5, false, erl ? P.rgb(.18, .42, .31) : P.rgb(.55, .3, 0));
+    P.text(k.name, c[0], 9.5, false, null, 160); const zs = zahlStatus(k.id, m); const stTxt = zs && zs.st === 'bezahlt' ? 'bezahlt ' + fmtD(zs.am).slice(0, 6) : erl ? 'Rechnung geschr.' : 'offen';
+    P.text(stTxt, c[0] + 170, 8, false, zs && zs.st === 'bezahlt' ? P.rgb(.18, .42, .31) : erl ? P.rgb(.35, .35, .35) : P.rgb(.55, .3, 0));
     P.rtext(String(ek.length), c[1] + 40, 9.5); P.rtext(eur(s.g[7].brutto), c[2] + 40, 9.5); P.rtext(eur(s.g[19].brutto), c[3] + 40, 9.5); P.rtext(eur(s.gesamt), c[4], 9.5, true);
     P.y -= 5; P.linie(.4, .88); P.y -= 12;
   }
@@ -801,12 +870,12 @@ async function xlsxKunde(kid, m){
 async function xlsxGesamt(m){
   const es = D.einkaeufe.filter(e => e.datum.startsWith(m)).sort((a, b) => a.datum.localeCompare(b.datum));
   const ks = [...new Set(es.map(e => e.kundeId))].map(kunde).filter(Boolean).sort(byName);
-  const rows = [[{ v:'Gesamtliste ' + monatName(m), s:S.titel }], [SET.ladenname || ''], [], kopfZeile(['Kunde', 'Einkäufe', 'Brutto 7 %', 'Brutto 19 %', 'Gesamt brutto', 'Netto 7 %', 'USt 7 %', 'Netto 19 %', 'USt 19 %', 'Rechnung geschrieben'])];
+  const rows = [[{ v:'Gesamtliste ' + monatName(m), s:S.titel }], [SET.ladenname || ''], [], kopfZeile(['Kunde', 'Einkäufe', 'Brutto 7 %', 'Brutto 19 %', 'Gesamt brutto', 'Netto 7 %', 'USt 7 %', 'Netto 19 %', 'USt 19 %', 'Rechnung geschrieben', 'Bezahlt am', 'Zahlart', 'Offen'])];
   for(const k of ks){ const ek = einkaeufeVon(k.id, m), s = steuer(ek); const erl = D.abrechnungen.find(a => a.id === k.id + '_' + m)?.erledigt; const r = rows.length + 1;
-    rows.push([k.name, ek.length, { v:e2(s.g[7].brutto), s:S.eur }, { v:e2(s.g[19].brutto), s:S.eur }, { f:`C${r}+D${r}`, v:e2(s.gesamt), s:S.eurF }, { v:e2(s.g[7].netto), s:S.eur }, { v:e2(s.g[7].ust), s:S.eur }, { v:e2(s.g[19].netto), s:S.eur }, { v:e2(s.g[19].ust), s:S.eur }, erl ? 'ja' : 'nein']); }
+    rows.push([k.name, ek.length, { v:e2(s.g[7].brutto), s:S.eur }, { v:e2(s.g[19].brutto), s:S.eur }, { f:`C${r}+D${r}`, v:e2(s.gesamt), s:S.eurF }, { v:e2(s.g[7].netto), s:S.eur }, { v:e2(s.g[7].ust), s:S.eur }, { v:e2(s.g[19].netto), s:S.eur }, { v:e2(s.g[19].ust), s:S.eur }, erl ? 'ja' : 'nein', ...(zs => zs && zs.st === 'bezahlt' ? [{ v:xDatum(zs.am), s:S.dat }, zs.art] : ['', ''])(zahlStatus(k.id, m)), { v:e2(offenVon(k.id, m)), s:S.eur }]); }
   const a = 5, b = rows.length, s = steuer(es);
-  if(b >= a) rows.push([{ v:'Summe', s:S.fett }, { f:`SUM(B${a}:B${b})`, v:es.length, s:S.fett }, ...[['C', s.g[7].brutto], ['D', s.g[19].brutto], ['E', s.gesamt], ['F', s.g[7].netto], ['G', s.g[7].ust], ['H', s.g[19].netto], ['I', s.g[19].ust]].map(([c, v]) => ({ f:`SUM(${c}${a}:${c}${b})`, v:e2(v), s:S.eurF }))]);
-  return xlsx([{ name:'Übersicht', rows, cols:[28, 10, 13, 13, 15, 13, 11, 13, 11, 20], freeze:4 }, blattEinkaeufe('Einkäufe', es, true, 'Alle Einkäufe ' + monatName(m)), ...(typeof guthabenBlaetter === 'function' ? guthabenBlaetter(m) : [])]);
+  if(b >= a) rows.push([{ v:'Summe', s:S.fett }, { f:`SUM(B${a}:B${b})`, v:es.length, s:S.fett }, ...[['C', s.g[7].brutto], ['D', s.g[19].brutto], ['E', s.gesamt], ['F', s.g[7].netto], ['G', s.g[7].ust], ['H', s.g[19].netto], ['I', s.g[19].ust]].map(([c, v]) => ({ f:`SUM(${c}${a}:${c}${b})`, v:e2(v), s:S.eurF })), null, null, null, { f:`SUM(M${a}:M${b})`, v:e2(ks.reduce((x, k) => x + offenVon(k.id, m), 0)), s:S.eurF }]);
+  return xlsx([{ name:'Übersicht', rows, cols:[28, 10, 13, 13, 15, 13, 11, 13, 11, 20, 12, 13, 12], freeze:4 }, blattEinkaeufe('Einkäufe', es, true, 'Alle Einkäufe ' + monatName(m)), ...(typeof guthabenBlaetter === 'function' ? guthabenBlaetter(m) : [])]);
 }
 
 /* ---- Datei bereitstellen (Teilen-Menü oder Download) ---- */

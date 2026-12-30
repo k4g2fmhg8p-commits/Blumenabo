@@ -10,6 +10,7 @@ Die Rechnung selbst wird weiterhin im Buchhaltungsprogramm geschrieben.
 - **Betragsvorschlag:** Hat ein Kunde für einen Artikel bisher immer denselben Preis bezahlt, wird er vorausgefüllt; bei wechselnden Beträgen wird getippt
 - **„Wie letztes Mal“:** übernimmt den letzten Einkauf des Kunden mit einem Tipp
 - **Monatsübersicht** je Kunde mit Summen nach Steuersatz und Haken „Rechnung geschrieben“
+- **Zahlungen:** Mit einem Knopf („Als bezahlt markieren“ beim Kunden oder „Bezahlt ✓“ in der Monatsübersicht) werden alle offenen Einkäufe der gewählten Monate mit Datum und Zahlart als bezahlt markiert; die Kundenliste zeigt den offenen Betrag, die Kundenseite offen, bezahlt und insgesamt bestellt
 - **Export** pro Kunde und als Gesamtliste, jeweils als **PDF** und **Excel (.xlsx)**
 - **Logo:** Floralia-Logo in App, PDFs und App-Symbol; in den Einstellungen austauschbar
 
